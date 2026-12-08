@@ -1,0 +1,1168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // GLOBAL HARDENED PRIMITIVES
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    // Identity & Admin role resolved strictly from verified Auth claims or verified Admin email
+    function isAdmin() {
+      return isVerifiedUser() && (
+        ('admin' in request.auth.token && request.auth.token.admin == true)
+        || ('role' in request.auth.token && request.auth.token.role == 'admin')
+        || ('email' in request.auth.token && request.auth.token.email == 'elizabethmbazira129@gmail.com')
+      );
+    }
+
+    function isApprovedProvider() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/providers/$(request.auth.uid))
+        && ('status' in get(/databases/$(database)/documents/providers/$(request.auth.uid)).data)
+        && get(/databases/$(database)/documents/providers/$(request.auth.uid)).data.status == 'approved';
+    }
+
+    function isValidCatalog(id) {
+      return id is string && id in [
+        'food', 'bakery', 'decor', 'drinks', 'venues',
+        'music', 'planners', 'photo', 'rentals'
+      ];
+    }
+
+    function ugandaDistricts() {
+      return ['Kampala', 'Wakiso', 'Entebbe', 'Jinja'];
+    }
+
+    function isValidDistrict(d) {
+      return d is string && d in ugandaDistricts();
+    }
+
+    function isValidEventType(t) {
+      return t is string && t in [
+        'Graduation', 'Wedding', 'Kwanjula', 'Birthday', 'Corporate', 'Other'
+      ];
+    }
+
+    function isValidUgandaPhone(phone) {
+      return phone is string && phone.size() == 13 && phone.matches('^\\+256[347][0-9]{8}$');
+    }
+
+    function containsContactLeak(text) {
+      return text.matches('(?is).*([a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}|\\+?256[\\s\\-]*[347][0-9\\s\\-]{7,}|(^|[^0-9])0[347]([\\s\\-]*[0-9]){8}([^0-9]|$)|whatsapp|wa\\.me).*');
+    }
+
+    function isLeapYear(y) {
+      return y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
+    }
+
+    function isValidCalendarDateParts(y, m, d) {
+      return y >= 1900 && y <= 2100
+        && m >= 1 && m <= 12
+        && d >= 1
+        && (
+          (m in [1, 3, 5, 7, 8, 10, 12] && d <= 31)
+          || (m in [4, 6, 9, 11] && d <= 30)
+          || (m == 2 && d <= (isLeapYear(y) ? 29 : 28))
+        );
+    }
+
+    function isValidCalendarDate(dateStr) {
+      return dateStr is string
+        && dateStr.size() == 10
+        && dateStr.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && isValidCalendarDateParts(
+          int(dateStr[0:4]),
+          int(dateStr[5:7]),
+          int(dateStr[8:10])
+        );
+    }
+
+    function isDateTodayOrLater(dateStr) {
+      return isValidCalendarDate(dateStr)
+        && timestamp.date(int(dateStr[0:4]), int(dateStr[5:7]), int(dateStr[8:10]))
+           >= timestamp.date(
+             (request.time + duration.value(3, 'h')).year(),
+             (request.time + duration.value(3, 'h')).month(),
+             (request.time + duration.value(3, 'h')).day()
+           );
+    }
+
+    // =========================================================================
+    // ENTITY VALIDATION BLUEPRINTS
+    // =========================================================================
+    function isValidUserAccount(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'phone', 'district', 'accountType', 'role', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'name', 'email', 'phone', 'district',
+          'accountType', 'role', 'status', 'createdAt', 'updatedAt'
+        ])
+        && (!('uid' in data) || isValidId(data.uid))
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && isValidUgandaPhone(data.phone)
+        && isValidDistrict(data.district)
+        && data.accountType is string && data.accountType in ['customer', 'provider']
+        && data.role is string && data.role in ['customer', 'provider']
+        && data.status is string && data.status in ['active', 'pending', 'approved', 'suspended']
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidProviderProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'businessName', 'catalog', 'district',
+          'yearsExperience', 'description', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'businessName', 'catalog', 'district',
+          'yearsExperience', 'description',
+          'status', 'approvedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100
+        && isValidCatalog(data.catalog)
+        && isValidDistrict(data.district)
+        && data.yearsExperience is int && data.yearsExperience >= 1 && data.yearsExperience <= 60
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 400
+        && !containsContactLeak(data.description)
+        && data.status is string && data.status in ['pending', 'approved', 'suspended']
+        && (!('approvedAt' in data) || data.approvedAt == null || data.approvedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProviderContactsMap(contacts) {
+      return contacts is map
+        && contacts.keys().hasAll(['contactName', 'phone', 'email', 'altPhone'])
+        && contacts.keys().hasOnly([
+          'contactName', 'phone', 'email', 'altPhone', 'experienceYears', 'bio'
+        ])
+        && contacts.contactName is string && contacts.contactName.size() >= 2 && contacts.contactName.size() <= 100
+        && isValidUgandaPhone(contacts.phone)
+        && contacts.email is string && contacts.email.size() >= 3 && contacts.email.size() <= 160
+        && contacts.altPhone is string && contacts.altPhone.size() <= 30
+        && (!('experienceYears' in contacts) || (contacts.experienceYears is int && contacts.experienceYears >= 1 && contacts.experienceYears <= 60))
+        && (!('bio' in contacts) || (contacts.bio is string && contacts.bio.size() <= 400));
+    }
+
+    function isValidProviderPrivateRecord(data) {
+      return data.keys().hasAll(['uid', 'contacts', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'contacts', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidProviderContactsMap(data.contacts)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEventRequest(data) {
+      return data.keys().hasAll([
+          'id', 'trackerCode', 'customerId', 'catalog', 'eventType',
+          'brief', 'guestCount', 'date', 'district', 'landmark',
+          'status', 'assignedProviderId', 'quoteAmount', 'depositAmount',
+          'contactSharedWithProvider', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'trackerCode', 'customerId', 'catalog', 'eventType',
+          'brief', 'guestCount', 'date', 'district', 'landmark',
+          'status', 'assignedProviderId',
+          'providerStatus', 'providerDeclineReason', 'providerRespondedAt', 'providerDeliveredAt',
+          'quoteAmount', 'depositAmount',
+          'contactSharedWithProvider', 'proposalNote', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.trackerCode is string && data.trackerCode.size() >= 4 && data.trackerCode.size() <= 32
+        && data.trackerCode.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidId(data.customerId)
+        && isValidCatalog(data.catalog)
+        && isValidEventType(data.eventType)
+        && data.brief is string && data.brief.size() >= 3 && data.brief.size() <= 600
+        && !containsContactLeak(data.brief)
+        && data.guestCount is int && data.guestCount >= 1 && data.guestCount <= 10000
+        && isValidCalendarDate(data.date)
+        && isValidDistrict(data.district)
+        && data.landmark is string && data.landmark.size() >= 3 && data.landmark.size() <= 160
+        && !containsContactLeak(data.landmark)
+        && data.status is string && data.status in [
+          'REQUESTED', 'ASSIGNED', 'PROPOSED', 'DEPOSIT_PAID', 'IN_PROGRESS', 'COMPLETED', 'DISPUTED'
+        ]
+        && data.assignedProviderId is string && data.assignedProviderId.size() <= 128
+        && (data.assignedProviderId == '' || isValidId(data.assignedProviderId))
+        && (!('providerStatus' in data) || (data.providerStatus is string && data.providerStatus in ['assigned', 'accepted', 'declined', 'delivered']))
+        && (!('providerDeclineReason' in data) || (data.providerDeclineReason is string && data.providerDeclineReason.size() >= 5 && data.providerDeclineReason.size() <= 300 && !containsContactLeak(data.providerDeclineReason)))
+        && (!('providerRespondedAt' in data) || data.providerRespondedAt is timestamp)
+        && (!('providerDeliveredAt' in data) || data.providerDeliveredAt is timestamp)
+        && data.quoteAmount is int && data.quoteAmount >= 0 && data.quoteAmount <= 500000000
+        && data.depositAmount is int && data.depositAmount >= 0 && data.depositAmount <= 500000000
+        && data.contactSharedWithProvider is bool
+        && (!('proposalNote' in data) || (data.proposalNote is string && data.proposalNote.size() <= 400 && !containsContactLeak(data.proposalNote)))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateContact(data) {
+      return data.keys().hasAll(['customerId', 'hostName', 'hostPhone', 'updatedAt'])
+        && data.keys().hasOnly(['customerId', 'hostName', 'hostPhone', 'updatedAt'])
+        && isValidId(data.customerId)
+        && data.hostName is string && data.hostName.size() >= 2 && data.hostName.size() <= 80
+        && data.hostPhone is string && data.hostPhone.size() >= 7 && data.hostPhone.size() <= 30
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedContact(data) {
+      return data.keys().hasAll(['assignedProviderId', 'hostName', 'hostPhone', 'sharedAt'])
+        && data.keys().hasOnly(['assignedProviderId', 'hostName', 'hostPhone', 'sharedAt'])
+        && isValidId(data.assignedProviderId)
+        && data.hostName is string && data.hostName.size() >= 2 && data.hostName.size() <= 80
+        && data.hostPhone is string && data.hostPhone.size() >= 7 && data.hostPhone.size() <= 30
+        && data.sharedAt is timestamp;
+    }
+
+    function isValidEscrowPayment(data) {
+      return data.keys().hasAll([
+          'id', 'requestId', 'customerId', 'amount', 'method',
+          'accountRef', 'status', 'commission', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'requestId', 'customerId', 'amount', 'method',
+          'accountRef', 'status', 'commission', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.requestId)
+        && isValidId(data.customerId)
+        && data.amount is int && data.amount >= 25000 && data.amount <= 500000000
+        && data.method is string && data.method in [
+          'MTN MoMo', 'Airtel Money', 'Visa / Mastercard', 'Virtual Card'
+        ]
+        && data.accountRef is string
+        && data.accountRef.matches('^[A-Za-z0-9_\\-]{4,32}$')
+        && !data.accountRef.matches('^[0-9]{5,32}$')
+        && !data.accountRef.matches('.*[0-9]{13,}.*')
+        && !data.accountRef.matches('(?i).*(cvv|cvc|exp).*')
+        && data.status is string && data.status in ['held', 'released', 'refunded', 'disputed']
+        && data.commission is int && data.commission >= 0 && data.commission <= data.amount
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProviderPayout(data) {
+      return data.keys().hasAll([
+          'id', 'requestId', 'trackerCode', 'catalog', 'providerId',
+          'grossAmount', 'commission', 'netAmount', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'requestId', 'trackerCode', 'catalog', 'providerId',
+          'grossAmount', 'commission', 'netAmount', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.requestId)
+        && data.trackerCode is string && data.trackerCode.size() >= 4 && data.trackerCode.size() <= 32
+        && data.trackerCode.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidCatalog(data.catalog)
+        && isValidId(data.providerId)
+        && data.grossAmount is int && data.grossAmount >= 25000 && data.grossAmount <= 500000000
+        && data.commission is int && data.commission >= 0 && data.commission <= data.grossAmount
+        && data.netAmount is int && data.netAmount == data.grossAmount - data.commission
+        && data.status is string && data.status in ['held', 'released', 'refunded', 'disputed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCloudinaryImageUrl(url) {
+      return url is string
+        && url.size() >= 25
+        && url.size() <= 800
+        && url.matches('^https://res\\.cloudinary\\.com/[a-zA-Z0-9_\\-]+/image/upload/[^?#\\s]+$');
+    }
+
+    function isValidCloudinaryPublicId(publicId) {
+      return publicId is string
+        && publicId.size() >= 2
+        && publicId.size() <= 240
+        && publicId.matches('^[a-zA-Z0-9_\\-/\\.]+$');
+    }
+
+    function isValidPortfolioStorageUrl(url, providerId) {
+      return isValidCloudinaryImageUrl(url) || (
+        url is string
+        && url.size() >= 20
+        && url.size() <= 800
+        && url.matches('^https?://[^/]+/v0/b/[^/]+/o/portfolios%2F' + providerId + '%2F(logo|work)%2F[^?]+\\.(jpg|jpeg|png|webp)(\\?.*)?$')
+      );
+    }
+
+    function isValidPortfolioPackage(pkg) {
+      return pkg is map
+        && pkg.keys().size() == 3
+        && pkg.keys().hasOnly(['name', 'description', 'startingUgx'])
+        && pkg.name is string && pkg.name.size() >= 2 && pkg.name.size() <= 80
+        && pkg.description is string && pkg.description.size() >= 5 && pkg.description.size() <= 240
+        && !containsContactLeak(pkg.name + ' | ' + pkg.description)
+        && pkg.startingUgx is int && pkg.startingUgx >= 50000 && pkg.startingUgx <= 500000000;
+    }
+
+    function isValidProviderPortfolio(data, providerId) {
+      return data.keys().hasAll([
+          'uid', 'businessName', 'logoUrl', 'bio', 'catalog', 'districtsServed',
+          'yearsExperience', 'eventsCompleted', 'workPhotos', 'startingPriceUgx',
+          'maxPriceUgx', 'samplePackages', 'registrationNumber', 'licensingBody',
+          'verified', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'businessName', 'logoUrl', 'logoPublicId', 'bio', 'catalog', 'districtsServed',
+          'yearsExperience', 'eventsCompleted', 'workPhotos', 'workPhotoPublicIds', 'startingPriceUgx',
+          'maxPriceUgx', 'samplePackages', 'registrationNumber', 'licensingBody',
+          'verified', 'verifiedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100
+        && isValidPortfolioStorageUrl(data.logoUrl, providerId)
+        && (!('logoPublicId' in data) || isValidCloudinaryPublicId(data.logoPublicId))
+        && data.bio is string && data.bio.size() >= 20 && data.bio.size() <= 1200
+        && isValidCatalog(data.catalog)
+        && data.districtsServed is list
+        && data.districtsServed.size() >= 1
+        && data.districtsServed.size() <= 20
+        && data.districtsServed.hasOnly(ugandaDistricts())
+        && data.yearsExperience is int && data.yearsExperience >= 1 && data.yearsExperience <= 60
+        && data.eventsCompleted is int && data.eventsCompleted >= 0 && data.eventsCompleted <= 10000
+        && data.workPhotos is list
+        && data.workPhotos.size() >= 5
+        && data.workPhotos.size() <= 10
+        && isValidPortfolioStorageUrl(data.workPhotos[0], providerId)
+        && isValidPortfolioStorageUrl(data.workPhotos[1], providerId)
+        && isValidPortfolioStorageUrl(data.workPhotos[2], providerId)
+        && isValidPortfolioStorageUrl(data.workPhotos[3], providerId)
+        && isValidPortfolioStorageUrl(data.workPhotos[4], providerId)
+        && (data.workPhotos.size() <= 5 || isValidPortfolioStorageUrl(data.workPhotos[5], providerId))
+        && (data.workPhotos.size() <= 6 || isValidPortfolioStorageUrl(data.workPhotos[6], providerId))
+        && (data.workPhotos.size() <= 7 || isValidPortfolioStorageUrl(data.workPhotos[7], providerId))
+        && (data.workPhotos.size() <= 8 || isValidPortfolioStorageUrl(data.workPhotos[8], providerId))
+        && (data.workPhotos.size() <= 9 || isValidPortfolioStorageUrl(data.workPhotos[9], providerId))
+        && (
+          !('workPhotoPublicIds' in data) || (
+            data.workPhotoPublicIds is list
+            && data.workPhotoPublicIds.size() <= 10
+            && (data.workPhotoPublicIds.size() <= 0 || isValidCloudinaryPublicId(data.workPhotoPublicIds[0]))
+            && (data.workPhotoPublicIds.size() <= 1 || isValidCloudinaryPublicId(data.workPhotoPublicIds[1]))
+            && (data.workPhotoPublicIds.size() <= 2 || isValidCloudinaryPublicId(data.workPhotoPublicIds[2]))
+            && (data.workPhotoPublicIds.size() <= 3 || isValidCloudinaryPublicId(data.workPhotoPublicIds[3]))
+            && (data.workPhotoPublicIds.size() <= 4 || isValidCloudinaryPublicId(data.workPhotoPublicIds[4]))
+            && (data.workPhotoPublicIds.size() <= 5 || isValidCloudinaryPublicId(data.workPhotoPublicIds[5]))
+            && (data.workPhotoPublicIds.size() <= 6 || isValidCloudinaryPublicId(data.workPhotoPublicIds[6]))
+            && (data.workPhotoPublicIds.size() <= 7 || isValidCloudinaryPublicId(data.workPhotoPublicIds[7]))
+            && (data.workPhotoPublicIds.size() <= 8 || isValidCloudinaryPublicId(data.workPhotoPublicIds[8]))
+            && (data.workPhotoPublicIds.size() <= 9 || isValidCloudinaryPublicId(data.workPhotoPublicIds[9]))
+          )
+        )
+        && data.startingPriceUgx is int && data.startingPriceUgx >= 50000 && data.startingPriceUgx <= 500000000
+        && data.maxPriceUgx is int && data.maxPriceUgx >= data.startingPriceUgx && data.maxPriceUgx <= 500000000
+        && data.samplePackages is list
+        && data.samplePackages.size() <= 6
+        && (data.samplePackages.size() <= 0 || isValidPortfolioPackage(data.samplePackages[0]))
+        && (data.samplePackages.size() <= 1 || isValidPortfolioPackage(data.samplePackages[1]))
+        && (data.samplePackages.size() <= 2 || isValidPortfolioPackage(data.samplePackages[2]))
+        && (data.samplePackages.size() <= 3 || isValidPortfolioPackage(data.samplePackages[3]))
+        && (data.samplePackages.size() <= 4 || isValidPortfolioPackage(data.samplePackages[4]))
+        && (data.samplePackages.size() <= 5 || isValidPortfolioPackage(data.samplePackages[5]))
+        && data.registrationNumber is string && data.registrationNumber.size() >= 3 && data.registrationNumber.size() <= 80
+        && data.licensingBody is string && data.licensingBody.size() >= 2 && data.licensingBody.size() <= 100
+        && !containsContactLeak(data.businessName + ' | ' + data.bio + ' | ' + data.registrationNumber + ' | ' + data.licensingBody)
+        && data.verified is bool
+        && (!('verifiedAt' in data) || data.verifiedAt == null || data.verifiedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioViewerGrant(data, providerId, customerId) {
+      return data.keys().hasAll(['customerId', 'providerId', 'requestId', 'grantedAt'])
+        && data.keys().hasOnly(['customerId', 'providerId', 'requestId', 'grantedAt'])
+        && data.customerId == customerId
+        && data.providerId == providerId
+        && isValidId(data.requestId)
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidCatalogPhotoUrl(url, catalog) {
+      return isValidCloudinaryImageUrl(url) || (
+        url is string
+        && url.size() >= 20
+        && url.size() <= 800
+        && url.matches('^https?://[^/]+/v0/b/[^/]+/o/catalogGalleries%2F' + catalog + '%2F[^?]+\\.(jpg|jpeg|png|webp)(\\?.*)?$')
+      );
+    }
+
+    function isValidCatalogPhoto(data) {
+      return data.keys().hasAll([
+          'id', 'catalog', 'imageUrl', 'caption', 'uploadedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'catalog', 'imageUrl', 'public_id', 'storagePath', 'caption', 'uploadedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidCatalog(data.catalog)
+        && isValidCatalogPhotoUrl(data.imageUrl, data.catalog)
+        && (
+          ('public_id' in data && isValidCloudinaryPublicId(data.public_id))
+          || (
+            'storagePath' in data
+            && data.storagePath is string
+            && data.storagePath.size() >= 10
+            && data.storagePath.size() <= 240
+            && data.storagePath.matches('^catalogGalleries/' + data.catalog + '/[a-zA-Z0-9._\\-]+\\.(jpg|jpeg|png|webp)$')
+          )
+        )
+        && (!('public_id' in data) || isValidCloudinaryPublicId(data.public_id))
+        && (
+          !('storagePath' in data) || (
+            data.storagePath is string
+            && data.storagePath.size() >= 10
+            && data.storagePath.size() <= 240
+            && data.storagePath.matches('^catalogGalleries/' + data.catalog + '/[a-zA-Z0-9._\\-]+\\.(jpg|jpeg|png|webp)$')
+          )
+        )
+        && data.caption is string && data.caption.size() <= 160
+        && isValidId(data.uploadedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReviewPhotoUrl(url, customerId, requestId) {
+      return isValidCloudinaryImageUrl(url) || (
+        url is string
+        && url.size() >= 20
+        && url.size() <= 800
+        && url.matches('^https?://[^/]+/v0/b/[^/]+/o/reviewPhotos%2F' + customerId + '%2F' + requestId + '%2F[^?]+\\.(jpg|jpeg|png|webp)(\\?.*)?$')
+      );
+    }
+
+    function isValidReviewPhotoPath(path, customerId, requestId) {
+      return isValidCloudinaryPublicId(path) || (
+        path is string
+        && path.size() >= 10
+        && path.size() <= 260
+        && path.matches('^reviewPhotos/' + customerId + '/' + requestId + '/[a-zA-Z0-9._\\-]+\\.(jpg|jpeg|png|webp)$')
+      );
+    }
+
+    function isValidVerifiedReview(data) {
+      return data.keys().hasAll([
+          'id', 'requestId', 'customerId', 'providerId', 'catalog',
+          'reviewerFirstName', 'rating', 'comment', 'photos',
+          'moderationStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'requestId', 'customerId', 'providerId', 'catalog',
+          'reviewerFirstName', 'rating', 'comment', 'photos', 'photoPaths',
+          'moderationStatus', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.requestId)
+        && isValidId(data.customerId)
+        && data.providerId is string && (data.providerId == '' || isValidId(data.providerId))
+        && isValidCatalog(data.catalog)
+        && data.reviewerFirstName is string
+        && data.reviewerFirstName.size() >= 1
+        && data.reviewerFirstName.size() <= 40
+        && !data.reviewerFirstName.matches('.*\\s.*')
+        && !containsContactLeak(data.reviewerFirstName)
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 10 && data.comment.size() <= 600
+        && !containsContactLeak(data.comment)
+        && data.photos is list && data.photos.size() <= 3
+        && (data.photos.size() <= 0 || isValidReviewPhotoUrl(data.photos[0], data.customerId, data.requestId))
+        && (data.photos.size() <= 1 || isValidReviewPhotoUrl(data.photos[1], data.customerId, data.requestId))
+        && (data.photos.size() <= 2 || isValidReviewPhotoUrl(data.photos[2], data.customerId, data.requestId))
+        && (
+          !('photoPaths' in data) || (
+            data.photoPaths is list
+            && data.photoPaths.size() == data.photos.size()
+            && (data.photoPaths.size() <= 0 || isValidReviewPhotoPath(data.photoPaths[0], data.customerId, data.requestId))
+            && (data.photoPaths.size() <= 1 || isValidReviewPhotoPath(data.photoPaths[1], data.customerId, data.requestId))
+            && (data.photoPaths.size() <= 2 || isValidReviewPhotoPath(data.photoPaths[2], data.customerId, data.requestId))
+          )
+        )
+        && data.moderationStatus is string && data.moderationStatus in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'who', 'action', 'targetPath', 'details', 'when'])
+        && data.keys().hasOnly(['id', 'who', 'action', 'targetPath', 'details', 'when'])
+        && isValidId(data.id)
+        && isValidId(data.who)
+        && data.action is string && data.action in [
+          'USER_REGISTERED',
+          'PROVIDER_APPLIED',
+          'PROVIDER_STATUS_CHANGED',
+          'REQUEST_CREATED',
+          'REQUEST_UPDATED',
+          'JOB_ASSIGNED',
+          'QUOTE_PROPOSED',
+          'ESCROW_DEPOSIT_PAID',
+          'JOB_STATUS_UPDATED',
+          'CONTACT_SHARED',
+          'CONTACT_REVOKED',
+          'ESCROW_RELEASED',
+          'ESCROW_DISPUTED',
+          'ESCROW_REFUNDED',
+          'REVIEW_SUBMITTED',
+          'REVIEW_MODERATED',
+          'REVIEW_DELETED',
+          'PORTFOLIO_CREATED',
+          'PORTFOLIO_UPDATED',
+          'PORTFOLIO_VERIFIED',
+          'PROFILE_UPDATED',
+          'CATALOG_PHOTO_ADDED',
+          'CATALOG_PHOTO_REMOVED'
+        ]
+        && data.targetPath is string && data.targetPath.size() >= 3 && data.targetPath.size() <= 160
+        && data.details is string && data.details.size() <= 240
+        && data.when is timestamp;
+    }
+
+    // =========================================================================
+    // COLLECTION: /users/{userId}
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || isOwner(userId));
+      allow list: if isAdmin();
+
+      // Signup: allow create only for own uid; force (customer, active) or (provider, pending)
+      allow create: if isValidId(userId)
+        && isValidUserAccount(incoming())
+        && (!('uid' in incoming()) || incoming().uid == userId)
+        && incoming().createdAt == request.time
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time)
+        && (
+          isAdmin() ||
+          (
+            isSignedIn()
+            && request.auth.uid == userId
+            && (
+              !('email' in request.auth.token)
+              || !(request.auth.token.email is string)
+              || incoming().email.lower() == request.auth.token.email.lower()
+            )
+            && (
+              (incoming().accountType == 'customer' && incoming().role == 'customer' && incoming().status == 'active')
+              || (incoming().accountType == 'provider' && incoming().role == 'provider' && incoming().status == 'pending')
+            )
+          )
+        );
+
+      allow update: if isValidId(userId)
+        && isValidUserAccount(incoming())
+        && (!('uid' in existing()) || incoming().uid == existing().uid)
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().accountType == existing().accountType
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'district', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // =========================================================================
+    // COLLECTION: /providers/{providerId} (Owner & Admin Read Only)
+    // =========================================================================
+    match /providers/{providerId} {
+      allow get: if isValidId(providerId) && (isAdmin() || isOwner(providerId));
+      allow list: if isAdmin();
+
+      // Provider signup: ownership required, forces status == 'pending', blocks approvedAt
+      allow create: if isValidId(providerId)
+        && isValidProviderProfile(incoming())
+        && incoming().uid == providerId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isSignedIn()
+            && request.auth.uid == providerId
+            && incoming().status == 'pending'
+            && !('approvedAt' in incoming())
+            && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'provider'
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'provider'
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'pending'
+            && existsAfter(/databases/$(database)/documents/providerPrivate/$(request.auth.uid))
+          )
+        );
+
+      // Providers can only update their own non-privileged business fields
+      allow update: if isValidId(providerId)
+        && isValidProviderProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(providerId)
+            && incoming().status == existing().status
+            && (
+              (!('approvedAt' in existing()) && !('approvedAt' in incoming()))
+              || ('approvedAt' in existing() && 'approvedAt' in incoming() && incoming().approvedAt == existing().approvedAt)
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'businessName', 'district', 'yearsExperience', 'description', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(providerId);
+    }
+
+    // =========================================================================
+    // COLLECTION: /providerPrivate/{providerId} (Admin Read; Scoped Provider Contacts Update)
+    // =========================================================================
+    match /providerPrivate/{providerId} {
+      allow get: if isAdmin() && isValidId(providerId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(providerId)
+        && isValidProviderPrivateRecord(incoming())
+        && incoming().uid == providerId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isSignedIn()
+            && request.auth.uid == providerId
+            && (
+              !('email' in request.auth.token)
+              || !(request.auth.token.email is string)
+              || incoming().contacts.email.lower() == request.auth.token.email.lower()
+            )
+            && !exists(/databases/$(database)/documents/providers/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/providers/$(request.auth.uid))
+          )
+        );
+
+      allow update: if isValidId(providerId)
+        && isValidProviderPrivateRecord(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(providerId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['contacts', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(providerId);
+    }
+
+    // =========================================================================
+    // COLLECTION: /requests/{requestId}
+    // =========================================================================
+    match /requests/{requestId} {
+      allow get: if isValidId(requestId)
+        && (
+          isAdmin()
+          || (isVerifiedUser() && existing().customerId == request.auth.uid)
+          || (isApprovedProvider() && existing().assignedProviderId == request.auth.uid)
+        );
+
+      allow list: if isAdmin()
+        || (isVerifiedUser() && resource.data.customerId == request.auth.uid)
+        || (isApprovedProvider() && resource.data.assignedProviderId == request.auth.uid);
+
+      allow create: if isValidId(requestId)
+        && isValidEventRequest(incoming())
+        && incoming().id == requestId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isVerifiedUser()
+            && !exists(/databases/$(database)/documents/providers/$(request.auth.uid))
+            && incoming().customerId == request.auth.uid
+            && isDateTodayOrLater(incoming().date)
+            && incoming().status == 'REQUESTED'
+            && incoming().quoteAmount == 0
+            && incoming().depositAmount == 0
+            && incoming().assignedProviderId == ''
+            && incoming().contactSharedWithProvider == false
+            && !('providerStatus' in incoming())
+            && !('providerDeclineReason' in incoming())
+            && !('providerRespondedAt' in incoming())
+            && !('providerDeliveredAt' in incoming())
+            && !('proposalNote' in incoming())
+            && existsAfter(/databases/$(database)/documents/requests/$(requestId)/private/contact)
+          )
+        );
+
+      // Least privilege:
+      // - Customers can edit brief details only while REQUESTED (date must be today or later)
+      // - Assigned approved providers can update ONLY accept / decline (with reason) / delivered fields
+      allow update: if isValidId(requestId)
+        && isValidEventRequest(incoming())
+        && incoming().id == existing().id
+        && incoming().trackerCode == existing().trackerCode
+        && incoming().customerId == existing().customerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isVerifiedUser()
+            && existing().customerId == request.auth.uid
+            && existing().status == 'REQUESTED'
+            && isDateTodayOrLater(incoming().date)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'brief', 'guestCount', 'date', 'district', 'landmark', 'updatedAt'
+            ])
+          ) ||
+          (
+            isApprovedProvider()
+            && existing().assignedProviderId == request.auth.uid
+            && existing().status in ['ASSIGNED', 'PROPOSED', 'DEPOSIT_PAID', 'IN_PROGRESS']
+            && incoming().status == existing().status
+            && incoming().assignedProviderId == existing().assignedProviderId
+            && incoming().quoteAmount == existing().quoteAmount
+            && incoming().depositAmount == existing().depositAmount
+            && incoming().contactSharedWithProvider == existing().contactSharedWithProvider
+            && (
+              (
+                (!('providerStatus' in existing()) || existing().providerStatus == 'assigned')
+                && incoming().providerStatus == 'accepted'
+                && incoming().providerRespondedAt == request.time
+                && incoming().diff(existing()).affectedKeys().hasOnly([
+                  'providerStatus', 'providerRespondedAt', 'updatedAt'
+                ])
+              )
+              || (
+                (!('providerStatus' in existing()) || existing().providerStatus == 'assigned')
+                && incoming().providerStatus == 'declined'
+                && ('providerDeclineReason' in incoming())
+                && incoming().providerDeclineReason is string
+                && incoming().providerDeclineReason.size() >= 5
+                && incoming().providerDeclineReason.size() <= 300
+                && !containsContactLeak(incoming().providerDeclineReason)
+                && incoming().providerRespondedAt == request.time
+                && incoming().diff(existing()).affectedKeys().hasOnly([
+                  'providerStatus', 'providerDeclineReason', 'providerRespondedAt', 'updatedAt'
+                ])
+              )
+              || (
+                ('providerStatus' in existing() && existing().providerStatus == 'accepted')
+                && incoming().providerStatus == 'delivered'
+                && incoming().providerDeliveredAt == request.time
+                && incoming().diff(existing()).affectedKeys().hasOnly([
+                  'providerStatus', 'providerDeliveredAt', 'updatedAt'
+                ])
+              )
+            )
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(requestId);
+
+      // Subcollection: Isolated Customer Contact PII
+      match /private/{docId} {
+        allow get: if isValidId(requestId)
+          && isValidId(docId)
+          && (
+            isAdmin() ||
+            (
+              isVerifiedUser()
+              && docId == 'contact'
+              && exists(/databases/$(database)/documents/requests/$(requestId))
+              && get(/databases/$(database)/documents/requests/$(requestId)).data.customerId == request.auth.uid
+            )
+          );
+
+        allow list: if false;
+
+        allow create: if isValidId(requestId)
+          && docId == 'contact'
+          && isValidPrivateContact(incoming())
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            (
+              isVerifiedUser()
+              && incoming().customerId == request.auth.uid
+              && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.customerId == request.auth.uid
+            )
+          );
+
+        allow update: if isValidId(requestId)
+          && docId == 'contact'
+          && isValidPrivateContact(incoming())
+          && incoming().customerId == existing().customerId
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            (
+              isVerifiedUser()
+              && exists(/databases/$(database)/documents/requests/$(requestId))
+              && get(/databases/$(database)/documents/requests/$(requestId)).data.customerId == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['hostName', 'hostPhone', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isAdmin() && isValidId(requestId) && isValidId(docId);
+      }
+
+      // Subcollection: Customer Contact Explicitly Shared by Admin with Assigned Approved Provider
+      match /shared/{docId} {
+        allow get: if isValidId(requestId)
+          && isValidId(docId)
+          && (
+            isAdmin() ||
+            (
+              docId == 'contact'
+              && isApprovedProvider()
+              && exists(/databases/$(database)/documents/requests/$(requestId))
+              && get(/databases/$(database)/documents/requests/$(requestId)).data.assignedProviderId == request.auth.uid
+              && get(/databases/$(database)/documents/requests/$(requestId)).data.contactSharedWithProvider == true
+            )
+          );
+
+        allow list: if false;
+
+        allow create, update: if isAdmin()
+          && isValidId(requestId)
+          && docId == 'contact'
+          && isValidSharedContact(incoming())
+          && incoming().sharedAt == request.time
+          && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.contactSharedWithProvider == true
+          && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.assignedProviderId == incoming().assignedProviderId;
+
+        allow delete: if isAdmin() && isValidId(requestId) && docId == 'contact';
+      }
+    }
+
+    // =========================================================================
+    // COLLECTION: /payments/{paymentId} (Read: Owner & Admin; Write: Admin / Cloud Function Only)
+    // =========================================================================
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId)
+        && (isAdmin() || (isVerifiedUser() && existing().customerId == request.auth.uid));
+
+      allow list: if isAdmin()
+        || (isVerifiedUser() && resource.data.customerId == request.auth.uid);
+
+      allow create: if isAdmin()
+        && isValidId(paymentId)
+        && isValidEscrowPayment(incoming())
+        && incoming().id == paymentId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/requests/$(incoming().requestId));
+
+      allow update: if isAdmin()
+        && isValidId(paymentId)
+        && isValidEscrowPayment(incoming())
+        && incoming().id == existing().id
+        && incoming().requestId == existing().requestId
+        && incoming().customerId == existing().customerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(paymentId);
+    }
+
+    // =========================================================================
+    // COLLECTION: /providerPayouts/{payoutId} (Provider-Scoped Net Escrow Status; Admin-Only Write)
+    // =========================================================================
+    match /providerPayouts/{payoutId} {
+      allow get: if isValidId(payoutId)
+        && (isAdmin() || (isApprovedProvider() && existing().providerId == request.auth.uid));
+
+      allow list: if isAdmin()
+        || (isApprovedProvider() && resource.data.providerId == request.auth.uid);
+
+      allow create: if isAdmin()
+        && isValidId(payoutId)
+        && isValidProviderPayout(incoming())
+        && incoming().id == payoutId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/requests/$(incoming().requestId));
+
+      allow update: if isAdmin()
+        && isValidId(payoutId)
+        && isValidProviderPayout(incoming())
+        && incoming().id == existing().id
+        && incoming().requestId == existing().requestId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(payoutId);
+    }
+
+    // =========================================================================
+    // COLLECTION: /portfolios/{providerId} (Approved Provider Edit; Assigned Customer & Admin Read)
+    // =========================================================================
+    match /portfolios/{providerId} {
+      allow get: if isValidId(providerId) && (
+        isAdmin()
+        || (isApprovedProvider() && request.auth.uid == providerId)
+        || (
+          isVerifiedUser()
+          && exists(/databases/$(database)/documents/portfolios/$(providerId)/viewerGrants/$(request.auth.uid))
+        )
+      );
+
+      allow list: if isAdmin();
+
+      // Only approved provider (own folder) or Admin can create; provider cannot self-verify
+      allow create: if isValidId(providerId)
+        && isValidProviderPortfolio(incoming(), providerId)
+        && incoming().uid == providerId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isApprovedProvider()
+            && request.auth.uid == providerId
+            && incoming().verified == false
+            && (!('verifiedAt' in incoming()) || incoming().verifiedAt == null)
+          )
+        );
+
+      // Approved provider can edit own portfolio fields without altering verified/verifiedAt
+      allow update: if isValidId(providerId)
+        && isValidProviderPortfolio(incoming(), providerId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isApprovedProvider()
+            && request.auth.uid == providerId
+            && incoming().verified == existing().verified
+            && (
+              (!('verifiedAt' in existing()) && !('verifiedAt' in incoming()))
+              || ('verifiedAt' in existing() && 'verifiedAt' in incoming() && incoming().verifiedAt == existing().verifiedAt)
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'businessName', 'logoUrl', 'logoPublicId', 'bio', 'catalog', 'districtsServed',
+              'yearsExperience', 'eventsCompleted', 'workPhotos', 'workPhotoPublicIds', 'startingPriceUgx',
+              'maxPriceUgx', 'samplePackages', 'registrationNumber', 'licensingBody',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(providerId);
+
+      // Admin-issued viewer grants linking an assigned customer to their provider's portfolio
+      match /viewerGrants/{customerId} {
+        allow get: if isValidId(providerId)
+          && isValidId(customerId)
+          && (isAdmin() || (isVerifiedUser() && request.auth.uid == customerId));
+        allow list: if isAdmin();
+
+        allow create, update: if isAdmin()
+          && isValidId(providerId)
+          && isValidId(customerId)
+          && isValidPortfolioViewerGrant(incoming(), providerId, customerId)
+          && incoming().grantedAt == request.time;
+
+        allow delete: if isAdmin() && isValidId(providerId) && isValidId(customerId);
+      }
+    }
+
+    // =========================================================================
+    // COLLECTION: /reviews/{reviewId} (1:1 per Completed Request; Public Approved Read; Admin Moderate/Delete)
+    // =========================================================================
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId)
+        && (
+          existing().moderationStatus == 'approved'
+          || isAdmin()
+          || (isVerifiedUser() && existing().customerId == request.auth.uid)
+        );
+
+      allow list: if resource.data.moderationStatus == 'approved'
+        || isAdmin()
+        || (isVerifiedUser() && resource.data.customerId == request.auth.uid);
+
+      // Strictly created by verified request owner for a COMPLETED request; starts pending; 1 review per requestId
+      allow create: if isVerifiedUser()
+        && !isAdmin()
+        && isValidId(reviewId)
+        && isValidVerifiedReview(incoming())
+        && reviewId == incoming().requestId
+        && incoming().id == reviewId
+        && incoming().customerId == request.auth.uid
+        && incoming().moderationStatus == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/requests/$(incoming().requestId))
+        && get(/databases/$(database)/documents/requests/$(incoming().requestId)).data.customerId == request.auth.uid
+        && get(/databases/$(database)/documents/requests/$(incoming().requestId)).data.status == 'COMPLETED'
+        && get(/databases/$(database)/documents/requests/$(incoming().requestId)).data.catalog == incoming().catalog
+        && get(/databases/$(database)/documents/requests/$(incoming().requestId)).data.assignedProviderId == incoming().providerId;
+
+      allow update: if isAdmin()
+        && isValidId(reviewId)
+        && isValidVerifiedReview(incoming())
+        && incoming().id == existing().id
+        && incoming().requestId == existing().requestId
+        && incoming().customerId == existing().customerId
+        && incoming().providerId == existing().providerId
+        && incoming().catalog == existing().catalog
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(reviewId);
+    }
+
+    // =========================================================================
+    // COLLECTION: /auditLogs/{logId} (Append-Only, Admin Read Only)
+    // =========================================================================
+    function isOwnedRequestAuditPath(targetPath) {
+      return targetPath.matches('^requests/[a-zA-Z0-9_\\-]+$')
+        && (
+          (
+            existsAfter(/databases/$(database)/documents/requests/$(targetPath[9:targetPath.size()]))
+            && getAfter(/databases/$(database)/documents/requests/$(targetPath[9:targetPath.size()])).data.customerId == request.auth.uid
+          )
+          || (
+            exists(/databases/$(database)/documents/requests/$(targetPath[9:targetPath.size()]))
+            && get(/databases/$(database)/documents/requests/$(targetPath[9:targetPath.size()])).data.customerId == request.auth.uid
+          )
+        );
+    }
+
+    function isOwnedReviewAuditPath(targetPath) {
+      return targetPath.matches('^reviews/[a-zA-Z0-9_\\-]+$')
+        && (
+          (
+            existsAfter(/databases/$(database)/documents/reviews/$(targetPath[8:targetPath.size()]))
+            && getAfter(/databases/$(database)/documents/reviews/$(targetPath[8:targetPath.size()])).data.customerId == request.auth.uid
+          )
+          || (
+            exists(/databases/$(database)/documents/reviews/$(targetPath[8:targetPath.size()]))
+            && get(/databases/$(database)/documents/reviews/$(targetPath[8:targetPath.size()])).data.customerId == request.auth.uid
+          )
+        );
+    }
+
+    function isAllowedNonAdminAuditCreate(data) {
+      return (
+        data.action == 'USER_REGISTERED'
+        && isSignedIn()
+        && data.targetPath == 'users/' + request.auth.uid
+      ) || (
+        data.action == 'PROVIDER_APPLIED'
+        && isSignedIn()
+        && data.targetPath == 'providers/' + request.auth.uid
+      ) || (
+        data.action == 'REQUEST_CREATED'
+        && isVerifiedUser()
+        && isOwnedRequestAuditPath(data.targetPath)
+      ) || (
+        data.action == 'REVIEW_SUBMITTED'
+        && isVerifiedUser()
+        && isOwnedReviewAuditPath(data.targetPath)
+      ) || (
+        data.action == 'PROFILE_UPDATED'
+        && isVerifiedUser()
+        && (
+          data.targetPath == 'users/' + request.auth.uid
+          || data.targetPath == 'providers/' + request.auth.uid
+          || data.targetPath == 'providerPrivate/' + request.auth.uid
+        )
+      ) || (
+        data.action in ['PORTFOLIO_CREATED', 'PORTFOLIO_UPDATED']
+        && isVerifiedUser()
+        && data.targetPath == 'portfolios/' + request.auth.uid
+      );
+    }
+
+    match /auditLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(logId)
+        && isValidAuditLog(incoming())
+        && incoming().id == logId
+        && incoming().who == request.auth.uid
+        && incoming().when == request.time
+        && (isAdmin() || isAllowedNonAdminAuditCreate(incoming()));
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // COLLECTION: /catalogPhotos/{photoId} (Public Read; Admin Write)
+    // =========================================================================
+    match /catalogPhotos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if true;
+
+      allow create: if isAdmin()
+        && isValidId(photoId)
+        && isValidCatalogPhoto(incoming())
+        && incoming().id == photoId
+        && incoming().uploadedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(photoId)
+        && isValidCatalogPhoto(incoming())
+        && incoming().id == existing().id
+        && incoming().uploadedBy == existing().uploadedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(photoId);
+    }
+  }
+}

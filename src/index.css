@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: "Playfair Display", Georgia, Cambria, serif;
+    --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+    /* BETH EVENTS UG Luxury Gold, White, Champagne & Black Palette */
+    --theme-gold: #C5A04A;           /* Official Brand Gold */
+    --theme-brand: #C5A04A;          /* Official Brand Gold */
+    --theme-accent: #C5A04A;         /* Gold icons, star fills, highlights & borders */
+    --theme-accent-btn: #171717;     /* Luxury Black primary action buttons (17.7:1 white text contrast) */
+    --theme-accent-btn-hover: #2C271F; /* Warm Charcoal Black button hover */
+    --theme-accent-text: #7D5E16;    /* High-contrast antique gold text on white/champagne (>= 5.4:1) */
+    --theme-accent-on-dark: #C5A04A; /* Brand Gold highlight on #171717 dark surfaces (7.5:1 contrast) */
+    --theme-accent-tint: #F7F1E5;    /* Champagne highlight tint */
+    --theme-accent-border: #C5A04A;  /* Official Gold highlight border */
+
+    --theme-primary: #171717;        /* Luxury Black: headings, dark navigation, footer, ink */
+    --theme-primary-dark: #0D0D0D;   /* Deep Obsidian border & inset dark panels */
+
+    --theme-bg: #F7F1E5;             /* Champagne: warm luxury canvas */
+    --theme-surface: #FFFFFF;        /* Pure White: forms, elevated panels, inputs */
+    --theme-card: #FFFFFF;           /* Pure White: elevated cards */
+    --theme-card-subtle: #F7F1E5;    /* Champagne subtle card tint */
+    --theme-border: #E5D9C3;         /* Soft Champagne-Gold hairline border */
+
+    --theme-ink: #171717;            /* Luxury Black body & heading ink */
+    --theme-ink-muted: #524B3E;      /* Warm Umber muted ink (>= 7.5:1 contrast) */
+    --theme-danger: #9F1239;
+    --theme-scrim: #171717;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--theme-bg);
+    color: var(--theme-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.font-serif-luxury {
+  font-family: var(--font-serif);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-viewport-height {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 580px;
+}
+
+.floating-glass-pill {
+  background: rgba(23, 23, 23, 0.48);
+  border: 1px solid rgba(197, 160, 74, 0.38);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+  border-radius: 999px;
+  height: 64px;
+  padding-left: 14px;
+  padding-right: 10px;
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.floating-glass-pill.is-scrolled {
+  background: rgba(23, 23, 23, 0.94);
+  border-color: rgba(197, 160, 74, 0.55);
+}
+
+.header-nav-link {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  padding: 9px 14px;
+  border-radius: 999px;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.header-nav-link:hover,
+.header-nav-link.is-active {
+  background: rgba(197, 160, 74, 0.2);
+  color: #F7F1E5;
+}
+
+.luxury-gold-btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  background-color: #C5A04A;
+  color: #171717;
+  padding: 11px 16px;
+  border-radius: 999px;
+  line-height: 1;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.luxury-gold-btn:hover {
+  background-color: #D5B362;
+  transform: translateY(-1px);
+}
+
+@media (min-width: 460px) {
+  .luxury-gold-btn {
+    font-size: 14px;
+    padding: 13px 22px;
+  }
+}
+
+@media (min-width: 900px) {
+  .floating-glass-pill {
+    height: 76px;
+    padding-left: 24px;
+    padding-right: 12px;
+  }
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #171717 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,96 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global Default-Deny Catch-All
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        ('admin' in request.auth.token && request.auth.token.admin == true)
+        || ('role' in request.auth.token && request.auth.token.role == 'admin')
+        || ('email' in request.auth.token && request.auth.token.email == 'elizabethmbazira129@gmail.com')
+      );
+    }
+
+    function isValidPortfolioAssetName(fileName) {
+      return fileName is string
+        && fileName.size() >= 5
+        && fileName.size() <= 140
+        && fileName.matches('^[a-zA-Z0-9._\\-]+\\.(jpg|jpeg|png|webp)$');
+    }
+
+    function isValidPortfolioImageUpload() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType is string
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCatalogId(catalogId) {
+      return catalogId is string && catalogId in [
+        'food', 'bakery', 'decor', 'drinks', 'venues',
+        'music', 'planners', 'photo', 'rentals'
+      ];
+    }
+
+    // Provider Portfolio Media: isolated under /portfolios/{providerId}/{logo|work}/{fileName}
+    match /portfolios/{providerId}/{folder}/{fileName} {
+      allow get: if isVerifiedUser() && folder in ['logo', 'work'];
+      allow list: if isAdmin() || (isVerifiedUser() && request.auth.uid == providerId);
+
+      allow create, update: if isVerifiedUser()
+        && (request.auth.uid == providerId || isAdmin())
+        && folder in ['logo', 'work']
+        && isValidPortfolioAssetName(fileName)
+        && isValidPortfolioImageUpload();
+
+      allow delete: if isVerifiedUser()
+        && (request.auth.uid == providerId || isAdmin())
+        && folder in ['logo', 'work'];
+    }
+
+    // Catalog Gallery Media: readable by everyone, writable strictly by Admin (<= 5 MB jpg/png/webp)
+    match /catalogGalleries/{catalogId}/{fileName} {
+      allow get, list: if isValidCatalogId(catalogId);
+
+      allow create, update: if isAdmin()
+        && isValidCatalogId(catalogId)
+        && isValidPortfolioAssetName(fileName)
+        && isValidPortfolioImageUpload();
+
+      allow delete: if isAdmin() && isValidCatalogId(catalogId);
+    }
+
+    // Customer Review Photos: isolated under /reviewPhotos/{customerId}/{requestId}/{fileName}
+    // Readable publicly by exact URL (approved reviews show photos); uploaded strictly by verified owner <= 5 MB jpg/png/webp
+    match /reviewPhotos/{customerId}/{requestId}/{fileName} {
+      allow get: if isValidId(customerId) && isValidId(requestId);
+      allow list: if isAdmin() || (isVerifiedUser() && request.auth.uid == customerId);
+
+      allow create, update: if isVerifiedUser()
+        && request.auth.uid == customerId
+        && isValidId(requestId)
+        && isValidPortfolioAssetName(fileName)
+        && isValidPortfolioImageUpload();
+
+      allow delete: if isAdmin() || (isVerifiedUser() && request.auth.uid == customerId);
+    }
+  }
+}

@@ -1,11 +1,25 @@
-<div align="center">
+# Beth Events UG
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Beth Events UG is a mobile-first event and function organizer marketplace built for Uganda (Kampala, Entebbe, Wakiso, and Jinja), connecting event hosts with vetted service providers through curated catalogs, admin coordination, verified portfolios, photo reviews, and escrow protection.
 
-  <h1>Built with AI Studio</h2>
+## Portals & Roles
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Public Catalog Home**: Full-screen luxury event hero and 9 curated service catalogs with verified customer photo reviews.
+- **Customer Portal (`My Requests`, `Profile`, `Sign out`)**: Submit custom event requests, track quotes and escrow receipts, view assigned provider portfolios, and submit photo reviews on completed events.
+- **Provider Portal (`Dashboard`, `My Jobs`, `My Portfolio`, `My Payouts`, `Profile`, `Sign out`)**: Approval-gated portal for vetted service providers to respond to assigned jobs, manage portfolio photos and packages, and view escrow payout status.
+- **Admin Console**: Manage provider approvals, request assignment, contact sharing, escrow deposits and payouts, review moderation, catalog gallery photos, and audit logs.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Development
 
-</div>
+```bash
+npm install
+npm run dev
+```
+
+## Security Verification
+
+```bash
+npm run lint
+npm run build
+npm run test:rules
+```

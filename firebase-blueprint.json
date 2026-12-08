@@ -1,0 +1,847 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user identity and standing record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30,
+          "pattern": "^\\+256[347][0-9]{8}$"
+        },
+        "district": {
+          "type": "string",
+          "enum": ["Kampala", "Wakiso", "Entebbe", "Jinja"]
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["customer", "provider"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer", "provider"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "pending", "approved", "suspended"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "email", "phone", "district", "accountType", "role", "status", "createdAt"]
+    },
+    "ProviderProfile": {
+      "title": "ProviderProfile",
+      "description": "Provider operational profile and Admin-managed approval state. Readable only by owning provider and Admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "catalog": {
+          "type": "string",
+          "enum": ["food", "bakery", "decor", "drinks", "venues", "music", "planners", "photo", "rentals"]
+        },
+        "district": {
+          "type": "string",
+          "enum": ["Kampala", "Wakiso", "Entebbe", "Jinja"]
+        },
+        "yearsExperience": {
+          "type": "integer"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "suspended"]
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set only by Admin when approved."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "businessName",
+        "catalog",
+        "district",
+        "yearsExperience",
+        "description",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProviderPrivateRecord": {
+      "title": "ProviderPrivateRecord",
+      "description": "Private provider contacts readable only by Admin; owning provider may update contacts only.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "contacts": {
+          "type": "object",
+          "description": "Nested contact person, secondary phone, years of experience, and service bio."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "contacts", "createdAt", "updatedAt"]
+    },
+    "ProviderPortfolio": {
+      "title": "ProviderPortfolio",
+      "description": "Approved provider showcase portfolio without any phone, email, or WhatsApp contact info.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "logoUrl": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 800
+        },
+        "logoPublicId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1200
+        },
+        "catalog": {
+          "type": "string",
+          "enum": ["food", "bakery", "decor", "drinks", "venues", "music", "planners", "photo", "rentals"]
+        },
+        "districtsServed": {
+          "type": "array"
+        },
+        "yearsExperience": {
+          "type": "integer"
+        },
+        "eventsCompleted": {
+          "type": "integer"
+        },
+        "workPhotos": {
+          "type": "array"
+        },
+        "workPhotoPublicIds": {
+          "type": "array"
+        },
+        "startingPriceUgx": {
+          "type": "integer"
+        },
+        "maxPriceUgx": {
+          "type": "integer"
+        },
+        "samplePackages": {
+          "type": "array"
+        },
+        "registrationNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "licensingBody": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "businessName",
+        "logoUrl",
+        "bio",
+        "catalog",
+        "districtsServed",
+        "yearsExperience",
+        "eventsCompleted",
+        "workPhotos",
+        "startingPriceUgx",
+        "maxPriceUgx",
+        "samplePackages",
+        "registrationNumber",
+        "licensingBody",
+        "verified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioViewerGrant": {
+      "title": "PortfolioViewerGrant",
+      "description": "Admin-issued access grant permitting an assigned customer to read their assigned provider portfolio.",
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "providerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["customerId", "providerId", "requestId", "grantedAt"]
+    },
+    "CatalogGalleryPhoto": {
+      "title": "CatalogGalleryPhoto",
+      "description": "Past-function sample gallery photo managed exclusively by Admin and readable by everyone.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "catalog": {
+          "type": "string",
+          "enum": ["food", "bakery", "decor", "drinks", "venues", "music", "planners", "photo", "rentals"]
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 800
+        },
+        "public_id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "storagePath": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 240
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "uploadedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "catalog", "imageUrl", "caption", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "EventRequest": {
+      "title": "EventRequest",
+      "description": "Normalized customer event brief without duplicated catalog display names or customer contact PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackerCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "catalog": {
+          "type": "string",
+          "enum": ["food", "bakery", "decor", "drinks", "venues", "music", "planners", "photo", "rentals"]
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["Graduation", "Wedding", "Kwanjula", "Birthday", "Corporate", "Other"]
+        },
+        "brief": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 600
+        },
+        "guestCount": {
+          "type": "integer"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "district": {
+          "type": "string",
+          "enum": ["Kampala", "Wakiso", "Entebbe", "Jinja"]
+        },
+        "landmark": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["REQUESTED", "ASSIGNED", "PROPOSED", "DEPOSIT_PAID", "IN_PROGRESS", "COMPLETED", "DISPUTED"]
+        },
+        "assignedProviderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "providerStatus": {
+          "type": "string",
+          "enum": ["assigned", "accepted", "declined", "delivered"]
+        },
+        "providerDeclineReason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "providerRespondedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "providerDeliveredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "quoteAmount": {
+          "type": "integer"
+        },
+        "depositAmount": {
+          "type": "integer"
+        },
+        "contactSharedWithProvider": {
+          "type": "boolean"
+        },
+        "proposalNote": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "trackerCode",
+        "customerId",
+        "catalog",
+        "eventType",
+        "brief",
+        "guestCount",
+        "date",
+        "district",
+        "landmark",
+        "status",
+        "assignedProviderId",
+        "quoteAmount",
+        "depositAmount",
+        "contactSharedWithProvider",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RequestPrivateContact": {
+      "title": "RequestPrivateContact",
+      "description": "Isolated customer contact phone and name readable only by owning customer and Admin.",
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "hostPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["customerId", "hostName", "hostPhone", "updatedAt"]
+    },
+    "RequestSharedContact": {
+      "title": "RequestSharedContact",
+      "description": "Customer contact shared by Admin for a specific assigned provider job.",
+      "type": "object",
+      "properties": {
+        "assignedProviderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "hostPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "sharedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["assignedProviderId", "hostName", "hostPhone", "sharedAt"]
+    },
+    "EscrowPayment": {
+      "title": "EscrowPayment",
+      "description": "Normalized escrow deposit ledger referencing requestId without duplicating request or payout math fields.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "amount": {
+          "type": "integer"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["MTN MoMo", "Airtel Money", "Visa / Mastercard", "Virtual Card"]
+        },
+        "accountRef": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_\\-]{4,32}$",
+          "description": "Payment processor token or last 4 digits only (never full card number, expiry, or CVV)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["held", "released", "refunded", "disputed"]
+        },
+        "commission": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "requestId",
+        "customerId",
+        "amount",
+        "method",
+        "accountRef",
+        "status",
+        "commission",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProviderPayoutSummary": {
+      "title": "ProviderPayoutSummary",
+      "description": "Provider-scoped payout status and net UGX amounts without exposing customer IDs, phone numbers, or payment methods.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackerCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "catalog": {
+          "type": "string",
+          "enum": ["food", "bakery", "decor", "drinks", "venues", "music", "planners", "photo", "rentals"]
+        },
+        "providerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grossAmount": {
+          "type": "integer"
+        },
+        "commission": {
+          "type": "integer"
+        },
+        "netAmount": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["held", "released", "refunded", "disputed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "requestId",
+        "trackerCode",
+        "catalog",
+        "providerId",
+        "grossAmount",
+        "commission",
+        "netAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VerifiedReview": {
+      "title": "VerifiedReview",
+      "description": "Customer post-event photo review tied 1:1 to a completed requestId without exposing customer or provider PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "providerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^(|[a-zA-Z0-9_\\-]+)$"
+        },
+        "catalog": {
+          "type": "string",
+          "enum": ["food", "bakery", "decor", "drinks", "venues", "music", "planners", "photo", "rentals"]
+        },
+        "reviewerFirstName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "photos": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "maxLength": 800
+          }
+        },
+        "photoPaths": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "maxLength": 260
+          }
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "requestId",
+        "customerId",
+        "providerId",
+        "catalog",
+        "reviewerFirstName",
+        "rating",
+        "comment",
+        "photos",
+        "moderationStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only Admin-readable audit log capturing actor UID, action, target path, and server timestamp.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "who": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "USER_REGISTERED",
+            "PROVIDER_APPLIED",
+            "PROVIDER_STATUS_CHANGED",
+            "REQUEST_CREATED",
+            "REQUEST_UPDATED",
+            "JOB_ASSIGNED",
+            "QUOTE_PROPOSED",
+            "ESCROW_DEPOSIT_PAID",
+            "JOB_STATUS_UPDATED",
+            "CONTACT_SHARED",
+            "CONTACT_REVOKED",
+            "ESCROW_RELEASED",
+            "ESCROW_DISPUTED",
+            "ESCROW_REFUNDED",
+            "REVIEW_SUBMITTED",
+            "REVIEW_MODERATED",
+            "REVIEW_DELETED",
+            "PORTFOLIO_CREATED",
+            "PORTFOLIO_UPDATED",
+            "PORTFOLIO_VERIFIED",
+            "PROFILE_UPDATED",
+            "CATALOG_PHOTO_ADDED",
+            "CATALOG_PHOTO_REMOVED"
+          ]
+        },
+        "targetPath": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "when": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "who", "action", "targetPath", "details", "when"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User account registration (uid, email, name, role, status, createdAt, updatedAt)."
+    },
+    "/providers/{providerId}": {
+      "schema": { "$ref": "#/entities/ProviderProfile" },
+      "description": "Provider operational record (uid, businessName, catalog, district, status, approvedAt)."
+    },
+    "/providerPrivate/{providerId}": {
+      "schema": { "$ref": "#/entities/ProviderPrivateRecord" },
+      "description": "Admin-readable private provider contacts; owning verified provider may update contacts only."
+    },
+    "/portfolios/{providerId}": {
+      "schema": { "$ref": "#/entities/ProviderPortfolio" },
+      "description": "Approved provider showcase portfolio readable by owning provider, assigned customers via viewerGrants, and Admin."
+    },
+    "/portfolios/{providerId}/viewerGrants/{customerId}": {
+      "schema": { "$ref": "#/entities/PortfolioViewerGrant" },
+      "description": "Admin-issued access grant linking an assigned customer to view that provider's portfolio."
+    },
+    "/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/EventRequest" },
+      "description": "Normalized event request brief scoped to customer, assigned approved provider, and admin."
+    },
+    "/requests/{requestId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/RequestPrivateContact" },
+      "description": "Customer private phone and host name isolated from providers."
+    },
+    "/requests/{requestId}/shared/{docId}": {
+      "schema": { "$ref": "#/entities/RequestSharedContact" },
+      "description": "Customer contact shared by Admin with the assigned approved provider."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/EscrowPayment" },
+      "description": "Normalized escrow ledger scoped to owning customer and admin."
+    },
+    "/providerPayouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/ProviderPayoutSummary" },
+      "description": "Admin-managed provider payout summaries readable only by the assigned approved provider and Admin without customer payment details."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/VerifiedReview" },
+      "description": "Normalized post-event reviews tied to requestId."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only audit trail readable exclusively by Admin."
+    },
+    "/catalogPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/CatalogGalleryPhoto" },
+      "description": "Catalog past-function gallery photos readable by everyone and writable only by Admin."
+    }
+  }
+}

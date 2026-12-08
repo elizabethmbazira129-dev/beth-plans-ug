@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carter UG — Event & Function Organizer Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            gold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+            terracotta: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#ea580c',
+              600: '#c2410c',
+              700: '#9a3412',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-active {
+      background-color: #14532d;
+      color: #ffffff;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 antialiased pb-24 md:pb-10">
+
+  <!-- Toast Notification (Replaces alert/confirm) -->
+  <div id="toast" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 hidden transition-all duration-300">
+    <div class="bg-stone-900 text-white px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-stone-700">
+      <span id="toast-icon" class="text-gold-400 text-lg shrink-0">✨</span>
+      <p id="toast-message" class="text-sm font-medium flex-1"></p>
+      <button onclick="hideToast()" class="text-stone-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Role Switcher -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-forest-900 text-gold-400 flex items-center justify-center font-extrabold text-lg shadow-sm">
+            C
+          </div>
+          <div>
+            <span class="font-extrabold text-lg tracking-tight text-forest-900">Carter</span>
+            <span class="font-extrabold text-lg tracking-tight text-terracotta-600">UG</span>
+          </div>
+        </div>
+
+        <!-- Desktop Role Switcher -->
+        <nav class="hidden md:flex items-center gap-1.5 bg-stone-100 p-1 rounded-2xl border border-stone-200">
+          <button onclick="switchView('customer')" data-view="customer" class="role-btn tab-active px-4 py-2 rounded-xl text-xs font-bold transition">
+            🎉 Customer
+          </button>
+          <button onclick="switchView('provider')" data-view="provider" class="role-btn px-4 py-2 rounded-xl text-xs font-bold text-stone-600 hover:text-stone-900 transition">
+            👨‍🍳 Provider Hub
+          </button>
+          <button onclick="switchView('admin')" data-view="admin" class="role-btn px-4 py-2 rounded-xl text-xs font-bold text-stone-600 hover:text-stone-900 transition">
+            🛡️ Admin
+          </button>
+          <button onclick="switchView('reviews')" data-view="reviews" class="role-btn px-4 py-2 rounded-xl text-xs font-bold text-stone-600 hover:text-stone-900 transition">
+            ⭐ Reviews
+          </button>
+        </nav>
+
+        <!-- Location Pill -->
+        <div class="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-forest-800 bg-forest-50 border border-forest-100 px-3 py-1.5 rounded-full">
+          <span>🇺🇬</span>
+          <span>Kampala • Entebbe • Wakiso • Jinja</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Bottom Role Switcher -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-2 py-2 grid grid-cols-4 gap-1 shadow-lg">
+    <button onclick="switchView('customer')" data-view="customer" class="role-btn-mobile tab-active flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition">
+      <span class="text-base mb-0.5">🎉</span>
+      <span>Customer</span>
+    </button>
+    <button onclick="switchView('provider')" data-view="provider" class="role-btn-mobile text-stone-600 flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition">
+      <span class="text-base mb-0.5">👨‍🍳</span>
+      <span>Provider Hub</span>
+    </button>
+    <button onclick="switchView('admin')" data-view="admin" class="role-btn-mobile text-stone-600 flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition">
+      <span class="text-base mb-0.5">🛡️</span>
+      <span>Admin</span>
+    </button>
+    <button onclick="switchView('reviews')" data-view="reviews" class="role-btn-mobile text-stone-600 flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition">
+      <span class="text-base mb-0.5">⭐</span>
+      <span>Reviews</span>
+    </button>
+  </nav>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+
+    <!-- ========================================================= -->
+    <!-- 1. CUSTOMER VIEW                                          -->
+    <!-- ========================================================= -->
+    <section id="view-customer" class="view-section fade-in space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-forest-900 text-white p-6 sm:p-10 shadow-lg">
+        <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(#fbbf24 1px, transparent 1px); background-size: 22px 22px;"></div>
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-gold-400 text-xs font-semibold px-3 py-1 rounded-full mb-4">
+            ✨ Custom Event &amp; Function Organizer
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
+            Plan Your Entire Function.<br />
+            <span class="text-gold-400">No Fixed Prices. Vetted Pros Only.</span>
+          </h1>
+          <p class="text-stone-200 text-sm sm:text-base leading-relaxed">
+            Tell us what you need for your Graduation, Wedding, Kwanjula, or Corporate event. Select your catalogs below, describe your vision, and pay safely through Carter UG Escrow.
+          </p>
+        </div>
+      </div>
+
+      <!-- Event Request Form -->
+      <form id="customerEventForm" class="space-y-6" novalidate>
+        <!-- Step 1: Event Details -->
+        <div class="bg-white rounded-3xl border border-stone-200 p-5 sm:p-7 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-5">
+            <span class="w-7 h-7 rounded-full bg-forest-900 text-white text-xs font-bold flex items-center justify-center">1</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-stone-900">Event Details</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="evType" class="block text-xs font-bold text-stone-700 mb-1.5">Function Type *</label>
+              <select id="evType" required class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-forest-700 focus:outline-none">
+                <option value="Graduation">🎓 Graduation</option>
+                <option value="Wedding">💍 Wedding</option>
+                <option value="Kwanjula">👑 Kwanjula</option>
+                <option value="Birthday">🎂 Birthday</option>
+                <option value="Corporate">💼 Corporate Event</option>
+                <option value="Other">🎉 Other Function</option>
+              </select>
+            </div>
+            <div>
+              <label for="evDate" class="block text-xs font-bold text-stone-700 mb-1.5">Event Date *</label>
+              <input type="date" id="evDate" required class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-forest-700 focus:outline-none" />
+            </div>
+            <div>
+              <label for="evGuests" class="block text-xs font-bold text-stone-700 mb-1.5">Estimated Guests *</label>
+              <input type="number" id="evGuests" min="10" max="5000" value="150" required class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-forest-700 focus:outline-none" />
+            </div>
+            <div>
+              <label for="evDistrict" class="block text-xs font-bold text-stone-700 mb-1.5">District / Area *</label>
+              <select id="evDistrict" required class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-forest-700 focus:outline-none">
+                <option value="Kampala">Kampala</option>
+                <option value="Wakiso">Wakiso</option>
+                <option value="Entebbe">Entebbe</option>
+                <option value="Jinja">Jinja</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="evLandmark" class="block text-xs font-bold text-stone-700 mb-1.5">Venue Landmark / Directions *</label>
+              <input type="text" id="evLandmark" required placeholder="e.g., 200m past Ntinda stage, green gate opposite pharmacy" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-forest-700 focus:outline-none" />
+            </div>
+            <div>
+              <label for="evHostName" class="block text-xs font-bold text-stone-700 mb-1.5">Your Name *</label>
+              <input type="text" id="evHostName" required placeholder="e.g., Sarah Namukasa" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-forest-700 focus:outline-none" />
+            </div>
+            <div>
+              <label for="evHostPhone" class="block text-xs font-bold text-stone-700 mb-1.5">Phone / WhatsApp *</label>
+              <input type="tel" id="evHostPhone" required placeholder="e.g., 0772 123 456" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-forest-700 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: 9 Selectable Event Catalogs -->
+        <div class="bg-white rounded-3xl border border-stone-200 p-5 sm:p-7 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-forest-900 text-white text-xs font-bold flex items-center justify-center">2</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-stone-900">Select Event Catalogs</h2>
+            </div>
+            <span class="text-xs font-semibold text-terracotta-600 bg-terracotta-50 px-3 py-1 rounded-full self-start sm:self-auto">
+              Tap any catalog to add custom requirements
+            </span>
+          </div>
+
+          <div id="catalogs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- Submit Event Request -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-forest-50 border border-forest-100 rounded-3xl p-5 sm:p-6">
+          <div>
+            <h3 class="font-extrabold text-forest-900 text-base">Ready to match with vetted providers?</h3>
+            <p class="text-xs text-forest-800 mt-0.5">Your selected catalogs will be posted to the Provider Hub for immediate matching.</p>
+          </div>
+          <button type="submit" class="w-full sm:w-auto bg-forest-900 hover:bg-forest-800 text-white font-bold px-7 py-3.5 rounded-2xl shadow-md transition text-sm shrink-0">
+            Submit Event Request →
+          </button>
+        </div>
+      </form>
+
+      <!-- Live Request Confirmation & Centralized In-App Escrow Checkout -->
+      <div id="customer-confirmation" class="hidden bg-white rounded-3xl border-2 border-forest-600 p-6 sm:p-8 shadow-lg space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-forest-50 text-forest-800 px-3 py-1 rounded-full mb-2">
+              ✓ Request Live on Provider Hub (REQUESTED)
+            </span>
+            <h3 class="text-xl font-extrabold text-stone-900">Your Event Brief &amp; Deposit-First Gate</h3>
+            <p class="text-xs text-stone-500 mt-1">
+              Workflow: <strong>1. REQUESTED</strong> → <strong>2. PROPOSED</strong> → <strong>3. DEPOSIT_PAID (50%)</strong> → <strong>4. IN_PROGRESS</strong> → <strong>5. COMPLETED</strong>
+            </p>
+          </div>
+          <button onclick="switchView('provider')" class="text-xs font-bold text-terracotta-600 hover:underline self-start sm:self-center">
+            View in Provider Hub →
+          </button>
+        </div>
+
+        <!-- Proposed Quotes Ready for 50% Deposit -->
+        <div id="customer-proposed-list" class="space-y-3">
+          <!-- Populated dynamically when providers send proposals -->
+        </div>
+
+        <!-- Centralized In-App Payment Checkout (Escrow) -->
+        <div class="bg-stone-50 rounded-2xl border border-stone-200 p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h4 class="font-extrabold text-stone-900 text-base flex items-center gap-2">
+                <span>🔒</span> Mandatory 50% Deposit Gate (In-App Escrow)
+              </h4>
+              <p class="text-xs text-stone-600 mt-1">
+                Providers cannot start prep, shopping, or setup until your <strong>50% commitment deposit</strong> is confirmed in Carter UG Escrow. <strong>Never pay vendors directly.</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" onclick="selectPaymentMethod('MTN MoMo')" class="pay-method-btn border-2 border-gold-500 bg-gold-50 p-3.5 rounded-xl text-left transition">
+              <div class="font-extrabold text-sm text-stone-900">📱 MTN MoMo</div>
+              <div class="text-[11px] text-stone-600 mt-0.5">Instant mobile money</div>
+            </button>
+            <button type="button" onclick="selectPaymentMethod('Airtel Money')" class="pay-method-btn border-2 border-stone-200 bg-white p-3.5 rounded-xl text-left transition">
+              <div class="font-extrabold text-sm text-stone-900">📲 Airtel Money</div>
+              <div class="text-[11px] text-stone-600 mt-0.5">Instant mobile money</div>
+            </button>
+            <button type="button" onclick="selectPaymentMethod('Visa / Virtual Card')" class="pay-method-btn border-2 border-stone-200 bg-white p-3.5 rounded-xl text-left transition">
+              <div class="font-extrabold text-sm text-stone-900">💳 Visa / Virtual Card</div>
+              <div class="text-[11px] text-stone-600 mt-0.5">Debit, credit &amp; virtual cards</div>
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <input type="number" id="escrowAmount" value="500000" min="50000" step="10000" class="w-full sm:w-48 rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm font-bold bg-white" />
+            <button type="button" onclick="processEscrowPayment()" class="flex-1 bg-terracotta-600 hover:bg-terracotta-700 text-white font-bold py-2.5 px-5 rounded-xl text-sm shadow-sm transition">
+              Pay 50% Commitment Deposit via <span id="selected-pay-label">MTN MoMo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. PROVIDER HUB VIEW                                      -->
+    <!-- ========================================================= -->
+    <section id="view-provider" class="view-section hidden fade-in space-y-6">
+      <div class="bg-white rounded-3xl border border-stone-200 p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-terracotta-600">Vetted Providers Job Board</span>
+            <h2 class="text-2xl font-extrabold text-stone-900 mt-0.5">Open Customer Requests</h2>
+            <p class="text-xs text-stone-500 mt-1">Filter by your catalog, review the customer brief, and take the job.</p>
+          </div>
+          <select id="providerFilter" onchange="renderProviderJobs()" class="rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm font-semibold bg-white focus:ring-2 focus:ring-forest-700 focus:outline-none">
+            <option value="ALL">All Catalogs</option>
+            <option value="Food & Catering">Food &amp; Catering</option>
+            <option value="Bakery & Cakes">Bakery &amp; Cakes</option>
+            <option value="Decoration & Design">Decoration &amp; Design</option>
+            <option value="Drinks & Beverages">Drinks &amp; Beverages (Wholesale)</option>
+            <option value="Venues">Venues</option>
+            <option value="Music, DJs & Sound">Music, DJs &amp; Sound</option>
+            <option value="Event Planners">Event Planners</option>
+            <option value="Photography & Video">Photography &amp; Video</option>
+            <option value="Tents, Chairs & Rentals">Tents, Chairs &amp; Rentals</option>
+          </select>
+        </div>
+
+        <div id="provider-jobs-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. ADMIN OPERATIONS DASHBOARD                             -->
+    <!-- ========================================================= -->
+    <section id="view-admin" class="view-section hidden fade-in space-y-6">
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+          <p class="text-xs font-bold text-stone-500 uppercase">Open Requests</p>
+          <p id="admin-open-count" class="text-2xl font-extrabold text-forest-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+          <p class="text-xs font-bold text-stone-500 uppercase">Escrow Balance</p>
+          <p id="admin-escrow-total" class="text-2xl font-extrabold text-terracotta-600 mt-1">UGX 0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+          <p class="text-xs font-bold text-stone-500 uppercase">Vetted Providers</p>
+          <p id="admin-provider-count" class="text-2xl font-extrabold text-stone-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+          <p class="text-xs font-bold text-stone-500 uppercase">Avg Rating</p>
+          <p id="admin-avg-rating" class="text-2xl font-extrabold text-gold-600 mt-1">4.9 ★</p>
+        </div>
+      </div>
+
+      <!-- Vendor Vetting Table -->
+      <div class="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 shadow-sm overflow-hidden">
+        <h3 class="text-lg font-extrabold text-stone-900 mb-4">Vendor Vetting &amp; Approvals</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-stone-200 text-xs text-stone-500 uppercase">
+                <th class="py-3 pr-4">Provider</th>
+                <th class="py-3 pr-4">Catalog</th>
+                <th class="py-3 pr-4">Area</th>
+                <th class="py-3 pr-4">Status</th>
+                <th class="py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-vendors-table" class="divide-y divide-stone-100">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Payment & Escrow Oversight Table -->
+      <div class="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 shadow-sm overflow-hidden">
+        <h3 class="text-lg font-extrabold text-stone-900 mb-4">In-App Escrow &amp; Payment Oversight</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-stone-200 text-xs text-stone-500 uppercase">
+                <th class="py-3 pr-4">Host</th>
+                <th class="py-3 pr-4">Method</th>
+                <th class="py-3 pr-4">Amount (UGX)</th>
+                <th class="py-3 pr-4">Escrow Status</th>
+                <th class="py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-payments-table" class="divide-y divide-stone-100">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. REVIEWS VIEW                                           -->
+    <!-- ========================================================= -->
+    <section id="view-reviews" class="view-section hidden fade-in space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Submit Review Form -->
+        <div class="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 shadow-sm h-fit">
+          <h3 class="text-lg font-extrabold text-stone-900 mb-1">Leave a Verified Review</h3>
+          <p class="text-xs text-stone-500 mb-4">Share your experience with a Carter UG provider.</p>
+          <form id="reviewForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Your Name</label>
+              <input type="text" id="revName" required placeholder="e.g., David Okello" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Catalog / Service</label>
+              <select id="revCatalog" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white">
+                <option>Food &amp; Catering</option>
+                <option>Bakery &amp; Cakes</option>
+                <option>Decoration &amp; Design</option>
+                <option>Drinks &amp; Beverages</option>
+                <option>Venues</option>
+                <option>Music, DJs &amp; Sound</option>
+                <option>Event Planners</option>
+                <option>Photography &amp; Video</option>
+                <option>Tents, Chairs &amp; Rentals</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Rating</label>
+              <select id="revRating" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white">
+                <option value="5">★★★★★ (5/5 Excellent)</option>
+                <option value="4">★★★★☆ (4/5 Very Good)</option>
+                <option value="3">★★★☆☆ (3/5 Good)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Your Review</label>
+              <textarea id="revText" rows="3" required placeholder="How was the food, decor, or delivery?" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-forest-900 hover:bg-forest-800 text-white font-bold py-2.5 rounded-xl text-sm transition">
+              Post Review
+            </button>
+          </form>
+        </div>
+
+        <!-- Reviews Feed -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-extrabold text-stone-900">Customer Reviews</h2>
+            <span class="text-xs font-semibold text-forest-800 bg-forest-50 px-3 py-1 rounded-full">100% Verified Events</span>
+          </div>
+          <div id="reviews-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================
+    // STATE & SAMPLE DATA
+    // =========================================================
+    const CATALOGS = [
+      { id: 'food', name: 'Food & Catering', icon: '🍲', desc: 'Custom dishes, buffet style & dietary notes', placeholder: 'e.g., Chicken Luwombo, Matooke, Beef Pilau, Salads (Traditional Buffet)' },
+      { id: 'bakery', name: 'Bakery & Cakes', icon: '🎂', desc: 'Tiers, flavor, theme/design & inscription', placeholder: 'e.g., 3-tier vanilla & chocolate graduation cake, gold & green theme' },
+      { id: 'decor', name: 'Decoration & Design', icon: '💐', desc: 'Color theme, florals, Stage & Platform Setup, lighting', placeholder: 'e.g., Emerald green & gold theme, raised Stage/Kac setup, floral backdrop' },
+      { id: 'drinks', name: 'Drinks & Beverages', icon: '🥤', desc: 'Wholesale Supply: sodas, water, juices, beers/wines, iceboxes', placeholder: 'e.g., 15 crates soda, 10 cartons Rwenzori water, 5 crates beer + chilled delivery' },
+      { id: 'venues', name: 'Venues', icon: '🏛️', desc: 'Indoor/outdoor gardens, halls, capacity & area', placeholder: 'e.g., Outdoor garden venue in Ntinda/Kololo for 200 guests' },
+      { id: 'music', name: 'Music, DJs & Sound', icon: '🎧', desc: 'Genres, DJ + sound system, MC or live band', placeholder: 'e.g., Full PA sound system, DJ (Afrobeats/Luganda classics) + bilingual MC' },
+      { id: 'planners', name: 'Event Planners', icon: '📋', desc: 'Full planning or day-of event coordination', placeholder: 'e.g., Day-of coordinator to manage timeline and vendor arrivals' },
+      { id: 'photo', name: 'Photography & Video', icon: '📸', desc: 'Photo, video, drone coverage & edited reels', placeholder: 'e.g., 2 photographers, 1 videographer + drone coverage for Kwanjula' },
+      { id: 'rentals', name: 'Tents, Chairs & Rentals', icon: '⛺', desc: 'Tent size, chairs/tables, chafing dishes & generators', placeholder: 'e.g., 200-seater white dome tent, Chiavari chairs, 10 chafing dishes' }
+    ];
+
+    let selectedCatalogs = new Set(['food', 'decor', 'drinks']);
+    let selectedPaymentMethod = 'MTN MoMo';
+
+    let openJobs = [
+      {
+        id: 'JOB-101',
+        host: 'Sarah Namukasa',
+        eventType: 'Graduation',
+        catalog: 'Food & Catering',
+        guests: 150,
+        date: '2026-12-12',
+        district: 'Kampala',
+        landmark: 'Ntinda, 200m past stage, green gate',
+        brief: 'Chicken Luwombo, steamed Matooke, Beef Pilau, Fresh Salad (Traditional Ugandan Buffet)',
+        status: 'REQUESTED',
+        quoteAmount: 0
+      },
+      {
+        id: 'JOB-102',
+        host: 'Brian Mukasa',
+        eventType: 'Kwanjula',
+        catalog: 'Drinks & Beverages',
+        guests: 300,
+        date: '2026-12-19',
+        district: 'Wakiso',
+        landmark: 'Kira Town, opposite TotalEnergies',
+        brief: '25 crates assorted sodas, 20 cartons mineral water, 10 crates beer, chilled delivery with iceboxes',
+        status: 'PROPOSED',
+        quoteAmount: 1800000
+      },
+      {
+        id: 'JOB-103',
+        host: 'Grace Achieng',
+        eventType: 'Wedding',
+        catalog: 'Decoration & Design',
+        guests: 250,
+        date: '2026-12-20',
+        district: 'Entebbe',
+        landmark: 'Garuga Road, lakeside gardens',
+        brief: 'White & gold floral theme, raised Stage & Platform (Kac) setup, fairy lights',
+        status: 'DEPOSIT_PAID',
+        quoteAmount: 2400000
+      }
+    ];
+
+    let vendors = [
+      { id: 1, name: 'Chef Grace Nakato', catalog: 'Food & Catering', area: 'Kampala / Wakiso', status: 'Approved' },
+      { id: 2, name: 'Kampala Beverage Wholesalers', catalog: 'Drinks & Beverages', area: 'Kampala / Entebbe', status: 'Approved' },
+      { id: 3, name: 'Royal Stage & Decor UG', catalog: 'Decoration & Design', area: 'Kampala / Jinja', status: 'Pending' },
+      { id: 4, name: 'DJ Pius & Sound Pro', catalog: 'Music, DJs & Sound', area: 'Kampala', status: 'Approved' }
+    ];
+
+    let payments = [
+      { id: 'PAY-901', host: 'Grace Achieng', method: 'MTN MoMo', amount: 1200000, status: 'Held in Escrow' },
+      { id: 'PAY-902', host: 'Johnbosco Kato', method: 'Airtel Money', amount: 450000, status: 'Released' }
+    ];
+
+    let reviews = [
+      { name: 'Rebecca N.', catalog: 'Food & Catering', rating: 5, text: 'Chef Grace delivered our custom Luwombo & Pilau menu for 200 guests right on time. Zero stress!' },
+      { name: 'Moses K.', catalog: 'Drinks & Beverages', rating: 5, text: 'Getting wholesale crates delivered chilled directly to our venue in Wakiso saved us so much money.' },
+      { name: 'scovia A.', catalog: 'Decoration & Design', rating: 5, text: 'The raised stage and green-gold decor looked amazing for my sister’s graduation.' }
+    ];
+
+    // =========================================================
+    // INITIALIZATION & NAVIGATION
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('evDate').setAttribute('min', today);
+      document.getElementById('evDate').value = today;
+
+      renderCatalogCards();
+      renderProviderJobs();
+      renderCustomerProposals();
+      renderAdminDashboard();
+      renderReviews();
+    });
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.role-btn, .role-btn-mobile').forEach(btn => {
+        if (btn.getAttribute('data-view') === viewName) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-stone-600');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-stone-600');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      document.getElementById('toast').classList.add('hidden');
+    }
+
+    // =========================================================
+    // 1. CUSTOMER CATALOGS & FORM SUBMISSION
+    // =========================================================
+    function renderCatalogCards() {
+      const grid = document.getElementById('catalogs-grid');
+      grid.innerHTML = CATALOGS.map(cat => {
+        const isSelected = selectedCatalogs.has(cat.id);
+        return `
+          <div class="rounded-2xl border-2 transition p-4 ${isSelected ? 'border-forest-700 bg-forest-50/40' : 'border-stone-200 bg-white'}">
+            <button type="button" onclick="toggleCatalog('${cat.id}')" class="w-full flex items-start justify-between gap-2 text-left">
+              <div>
+                <div class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
+                  <span>${cat.icon}</span>
+                  <span>${cat.name}</span>
+                </div>
+                <p class="text-xs text-stone-500 mt-1">${cat.desc}</p>
+              </div>
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${isSelected ? 'bg-forest-800 text-white' : 'bg-stone-100 text-stone-400'}">
+                ${isSelected ? '✓' : '+'}
+              </span>
+            </button>
+            <div class="${isSelected ? 'mt-3 pt-3 border-t border-forest-100' : 'hidden'}">
+              <textarea id="cat-input-${cat.id}" rows="2" placeholder="${cat.placeholder}" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900 focus:ring-2 focus:ring-forest-700 focus:outline-none"></textarea>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCatalog(id) {
+      if (selectedCatalogs.has(id)) {
+        selectedCatalogs.delete(id);
+      } else {
+        selectedCatalogs.add(id);
+      }
+      renderCatalogCards();
+    }
+
+    document.getElementById('customerEventForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const host = document.getElementById('evHostName').value.trim();
+      const phone = document.getElementById('evHostPhone').value.trim();
+      const landmark = document.getElementById('evLandmark').value.trim();
+      const eventType = document.getElementById('evType').value;
+      const date = document.getElementById('evDate').value;
+      const guests = parseInt(document.getElementById('evGuests').value, 10) || 100;
+      const district = document.getElementById('evDistrict').value;
+
+      if (!host || !phone || !landmark) {
+        return showToast('Please fill in your name, phone number, and venue landmark.', '⚠️');
+      }
+      if (selectedCatalogs.size === 0) {
+        return showToast('Please select at least one event catalog.', '⚠️');
+      }
+
+      let createdCount = 0;
+      selectedCatalogs.forEach(catId => {
+        const catObj = CATALOGS.find(c => c.id === catId);
+        const briefInput = document.getElementById(`cat-input-${catId}`);
+        const brief = (briefInput && briefInput.value.trim()) ? briefInput.value.trim() : `Custom ${catObj.name} request for ${guests} guests`;
+
+        openJobs.unshift({
+          id: `JOB-${Math.floor(200 + Math.random() * 799)}`,
+          host: `${host} (${phone})`,
+          eventType,
+          catalog: catObj.name,
+          guests,
+          date,
+          district,
+          landmark,
+          brief,
+          status: 'REQUESTED',
+          quoteAmount: 0
+        });
+        createdCount++;
+      });
+
+      document.getElementById('customer-confirmation').classList.remove('hidden');
+      document.getElementById('customer-confirmation').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      renderProviderJobs();
+      renderCustomerProposals();
+      renderAdminDashboard();
+      showToast(`Posted ${createdCount} catalog request(s) as REQUESTED!`, '🎉');
+    });
+    function processEscrowPayment(jobId = null) {
+      let amount = parseInt(document.getElementById('escrowAmount').value, 10) || 500000;
+      let host = document.getElementById('evHostName').value.trim() || 'Event Host';
+
+      if (jobId) {
+        const job = openJobs.find(j => j.id === jobId);
+        if (job) {
+          job.status = 'DEPOSIT_PAID';
+          amount = Math.round((job.quoteAmount || 1000000) * 0.5);
+          host = job.host;
+        }
+      }
+
+      payments.unshift({
+        id: `PAY-${Math.floor(100 + Math.random() * 899)}`,
+        host,
+        method: selectedPaymentMethod,
+        amount,
+        status: 'Held in Escrow'
+      });
+      renderProviderJobs();
+      renderCustomerProposals();
+      renderAdminDashboard();
+      showToast(`50% Deposit (UGX ${amount.toLocaleString()}) secured in Escrow via ${selectedPaymentMethod}. Provider can now start work!`, '🔒');
+    }
+
+    function renderCustomerProposals() {
+      const container = document.getElementById('customer-proposed-list');
+      if (!container) return;
+      const proposedJobs = openJobs.filter(j => j.status === 'PROPOSED');
+      if (proposedJobs.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = proposedJobs.map(job => {
+        const deposit = Math.round(job.quoteAmount * 0.5);
+        return `
+          <div class="p-4 rounded-2xl border border-gold-400 bg-gold-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-gold-100 text-gold-600">PROPOSED • ${job.catalog}</span>
+              <h5 class="font-extrabold text-sm text-stone-900 mt-1">${job.eventType} (${job.guests} Guests) — Quote: UGX ${job.quoteAmount.toLocaleString()}</h5>
+              <p class="text-xs text-stone-600">50% Commitment Deposit required before work begins: <strong>UGX ${deposit.toLocaleString()}</strong></p>
+            </div>
+            <button type="button" onclick="processEscrowPayment('${job.id}')" class="bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 transition">
+              Pay 50% Deposit (UGX ${deposit.toLocaleString()})
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 2. PROVIDER HUB
+    // =========================================================
+    function renderProviderJobs() {
+      const filter = document.getElementById('providerFilter').value;
+      const list = document.getElementById('provider-jobs-list');
+      const filtered = filter === 'ALL' ? openJobs : openJobs.filter(j => j.catalog === filter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-sm text-stone-500 col-span-2 py-6 text-center">No open requests in this catalog right now.</p>`;
+        return;
+      }
+
+      const statusStyles = {
+        'REQUESTED': 'bg-terracotta-50 text-terracotta-700',
+        'PROPOSED': 'bg-gold-100 text-gold-600',
+        'DEPOSIT_PAID': 'bg-forest-100 text-forest-800',
+        'IN_PROGRESS': 'bg-blue-50 text-blue-700',
+        'COMPLETED': 'bg-stone-200 text-stone-700'
+      };
+
+      list.innerHTML = filtered.map(job => {
+        let actionHtml = '';
+        if (job.status === 'REQUESTED') {
+          actionHtml = `
+            <div class="flex gap-2">
+              <input type="number" id="quote-${job.id}" placeholder="Quote (UGX)" min="100000" step="50000" class="w-1/2 rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold bg-white" />
+              <button type="button" onclick="sendProposal('${job.id}')" class="w-1/2 py-2.5 px-3 rounded-xl text-xs font-bold bg-forest-900 hover:bg-forest-800 text-white transition">
+                Send Proposal
+              </button>
+            </div>
+          `;
+        } else if (job.status === 'PROPOSED') {
+          actionHtml = `
+            <div class="p-2.5 rounded-xl bg-gold-50 border border-gold-200 text-xs text-gold-600 font-semibold text-center">
+              ⏳ Waiting for 50% Deposit in Escrow (Do Not Start Prep Yet)
+            </div>
+          `;
+        } else if (job.status === 'DEPOSIT_PAID') {
+          actionHtml = `
+            <button type="button" onclick="updateJobStatus('${job.id}', 'IN_PROGRESS')" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-forest-800 hover:bg-forest-900 text-white transition">
+              🔒 50% Deposit Confirmed — Start Prep / Work
+            </button>
+          `;
+        } else if (job.status === 'IN_PROGRESS') {
+          actionHtml = `
+            <button type="button" onclick="updateJobStatus('${job.id}', 'COMPLETED')" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-terracotta-600 hover:bg-terracotta-700 text-white transition">
+              ✓ Mark Event Delivered (COMPLETED)
+            </button>
+          `;
+        } else {
+          actionHtml = `
+            <div class="p-2.5 rounded-xl bg-stone-100 text-xs text-stone-600 font-bold text-center">
+              ✓ Completed &amp; Payout Released
+            </div>
+          `;
+        }
+
+        return `
+          <div class="p-5 rounded-2xl border border-stone-200 bg-stone-50/60 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 border border-forest-100">
+                  ${job.catalog}
+                </span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${statusStyles[job.status] || 'bg-stone-100 text-stone-700'}">
+                  ${job.status}
+                </span>
+              </div>
+              <h4 class="font-extrabold text-stone-900 text-base">${job.eventType} • ${job.guests} Guests</h4>
+              <p class="text-xs text-stone-500 mt-0.5">📅 ${job.date} • 📍 ${job.district} (${job.landmark})</p>
+              ${job.quoteAmount ? `<p class="text-xs font-bold text-forest-800 mt-1">Tailored Quote: UGX ${job.quoteAmount.toLocaleString()}</p>` : ''}
+              <p class="text-xs text-stone-800 bg-white p-3 rounded-xl border border-stone-200 mt-3 leading-relaxed">
+                <strong>Customer Brief:</strong> ${job.brief}
+              </p>
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sendProposal(jobId) {
+      const job = openJobs.find(j => j.id === jobId);
+      const quoteInput = document.getElementById(`quote-${jobId}`);
+      const quoteVal = parseInt(quoteInput && quoteInput.value, 10) || 1200000;
+      if (job) {
+        job.status = 'PROPOSED';
+        job.quoteAmount = quoteVal;
+        renderProviderJobs();
+        renderCustomerProposals();
+        renderAdminDashboard();
+        showToast(`Proposal (UGX ${quoteVal.toLocaleString()}) sent! Waiting for 50% deposit.`, '📩');
+      }
+    }
+
+    function updateJobStatus(jobId, newStatus) {
+      const job = openJobs.find(j => j.id === jobId);
+      if (job) {
+        job.status = newStatus;
+        renderProviderJobs();
+        renderAdminDashboard();
+        showToast(`${job.eventType} (${job.catalog}) updated to ${newStatus}.`, '✨');
+      }
+    }
+
+    // =========================================================
+    // 3. ADMIN OPERATIONS DASHBOARD
+    // =========================================================
+    function renderAdminDashboard() {
+      const openCount = openJobs.filter(j => j.status === 'REQUESTED' || j.status === 'PROPOSED').length;
+      const escrowTotal = payments.filter(p => p.status === 'Held in Escrow').reduce((sum, p) => sum + p.amount, 0);
+      const approvedProviders = vendors.filter(v => v.status === 'Approved').length;
+
+      document.getElementById('admin-open-count').textContent = openCount;
+      document.getElementById('admin-escrow-total').textContent = `UGX ${escrowTotal.toLocaleString()}`;
+      document.getElementById('admin-provider-count').textContent = approvedProviders;
+
+      document.getElementById('admin-vendors-table').innerHTML = vendors.map(v => `
+        <tr>
+          <td class="py-3 pr-4 font-bold text-stone-900">${v.name}</td>
+          <td class="py-3 pr-4 text-stone-600">${v.catalog}</td>
+          <td class="py-3 pr-4 text-stone-600">${v.area}</td>
+          <td class="py-3 pr-4">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${v.status === 'Approved' ? 'bg-forest-50 text-forest-800' : 'bg-gold-100 text-gold-600'}">
+              ${v.status}
+            </span>
+          </td>
+          <td class="py-3 text-right">
+            <button onclick="toggleVendorStatus(${v.id})" class="text-xs font-bold text-terracotta-600 hover:underline">
+              ${v.status === 'Approved' ? 'Suspend' : 'Approve'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admin-payments-table').innerHTML = payments.map(p => `
+        <tr>
+          <td class="py-3 pr-4 font-bold text-stone-900">${p.host}</td>
+          <td class="py-3 pr-4 text-stone-600">${p.method}</td>
+          <td class="py-3 pr-4 font-semibold text-stone-900">UGX ${p.amount.toLocaleString()}</td>
+          <td class="py-3 pr-4">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${p.status === 'Held in Escrow' ? 'bg-gold-100 text-gold-600' : 'bg-forest-50 text-forest-800'}">
+              ${p.status}
+            </span>
+          </td>
+          <td class="py-3 text-right">
+            ${p.status === 'Held in Escrow'
+              ? `<button onclick="releasePayout('${p.id}')" class="text-xs font-bold bg-forest-900 text-white px-3 py-1.5 rounded-lg hover:bg-forest-800">Release Payout</button>`
+              : `<span class="text-xs text-stone-400">Completed</span>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleVendorStatus(id) {
+      const v = vendors.find(item => item.id === id);
+      if (v) {
+        v.status = v.status === 'Approved' ? 'Pending' : 'Approved';
+        renderAdminDashboard();
+        showToast(`${v.name} status updated to ${v.status}.`, '🛡️');
+      }
+    }
+
+    function releasePayout(payId) {
+      const p = payments.find(item => item.id === payId);
+      if (p) {
+        p.status = 'Released';
+        renderAdminDashboard();
+        showToast(`Escrow payout of UGX ${p.amount.toLocaleString()} released to provider.`, '💸');
+      }
+    }
+
+    // =========================================================
+    // 4. REVIEWS SECTION
+    // =========================================================
+    function renderReviews() {
+      const list = document.getElementById('reviews-list');
+      list.innerHTML = reviews.map(r => `
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="font-extrabold text-sm text-stone-900">${r.name}</span>
+            <span class="text-gold-500 text-sm">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+          </div>
+          <span class="inline-block text-[11px] font-bold text-forest-800 bg-forest-50 px-2.5 py-0.5 rounded-full mb-2">${r.catalog}</span>
+          <p class="text-xs text-stone-600 leading-relaxed">"${r.text}"</p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('reviewForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('revName').value.trim();
+      const catalog = document.getElementById('revCatalog').value;
+      const rating = parseInt(document.getElementById('revRating').value, 10);
+      const text = document.getElementById('revText').value.trim();
+
+      if (!name || !text) return showToast('Please enter your name and review.', '⚠️');
+
+      reviews.unshift({ name, catalog, rating, text });
+      document.getElementById('reviewForm').reset();
+      renderReviews();
+      showToast('Thank you! Your verified review has been posted.', '⭐');
+    });
+  </script>
+</body>
+</html>
