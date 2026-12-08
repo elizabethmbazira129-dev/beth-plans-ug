@@ -95,7 +95,7 @@ export function BrandLogo({
       ) : (
         <span
           className={`font-serif-luxury font-bold uppercase tracking-[0.06em] text-lg ${
-            isDarkSurface ? 'text-[#C5A04A]' : 'text-[#171717]'
+            isDarkSurface ? 'text-[#C5A04A]' : 'text-[var(--theme-primary)]'
           }`}
         >
           BETH EVENTS UG
@@ -104,7 +104,7 @@ export function BrandLogo({
       {subtitle && (
         <span
           className={`text-[10px] font-bold uppercase tracking-[0.16em] whitespace-nowrap ${
-            isDarkSurface ? 'text-[#C5A04A]' : 'text-[#7D5E16]'
+            isDarkSurface ? 'text-[#C5A04A]' : 'text-[var(--theme-accent-text)]'
           }`}
         >
           {subtitle}

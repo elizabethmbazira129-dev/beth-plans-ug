@@ -34,6 +34,7 @@ import {
   subscribeSharedContact,
   subscribeUserAccount,
 } from './client/firestoreService';
+import { ThemeToggleButton } from './client/theme';
 import { AboutView } from './components/AboutView';
 import { AccessDeniedView } from './components/AccessDeniedView';
 import { AdminView } from './components/AdminView';
@@ -1098,8 +1099,9 @@ export default function App() {
                 )}
               </nav>
 
-              {/* Right: Log in + Gold Sign up for visitors; Sign out for authenticated users */}
-              <div className="flex items-center gap-3 min-[460px]:gap-[16px] shrink-0">
+              {/* Right: Theme toggle + Log in + Gold Sign up for visitors; Sign out for authenticated users */}
+              <div className="flex items-center gap-2 sm:gap-3 min-[460px]:gap-[14px] shrink-0">
+                <ThemeToggleButton variant="pill" />
                 {!currentUser ? (
                   <>
                     <button

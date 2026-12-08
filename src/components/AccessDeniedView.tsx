@@ -43,10 +43,10 @@ export function AccessDeniedView({
         className="bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-2xl p-8 space-y-5 shadow-sm"
       >
         <BrandLogo variant="light" size="sm" />
-        <div className="flex items-center gap-3 text-[#9F1239] border-b border-[var(--theme-border)] pb-4">
+        <div className="flex items-center gap-3 text-[var(--theme-danger)] border-b border-[var(--theme-border)] pb-4">
           <ShieldX className="w-6 h-6 shrink-0" aria-hidden="true" />
           <div>
-            <p className="text-[11px] font-mono-tabular font-semibold uppercase tracking-wider text-[#9F1239]">
+            <p className="text-[11px] font-mono-tabular font-semibold uppercase tracking-wider text-[var(--theme-danger)]">
               403 · Role Route Guard
             </p>
             <h1

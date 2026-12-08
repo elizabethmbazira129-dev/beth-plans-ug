@@ -414,9 +414,9 @@ export function CustomerRequestsView({
             <button
               type="button"
               onClick={() => setConfirmationReqId(req.id)}
-              className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#C5A04A] bg-[var(--theme-bg)] hover:bg-[#EDE3CF] text-[var(--theme-primary)] text-xs font-bold px-3 py-1.5 transition-colors cursor-pointer"
+              className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-[#C5A04A] bg-[var(--theme-bg)] hover:bg-[var(--theme-card-subtle)] text-[var(--theme-primary)] text-xs font-bold px-3 py-1.5 transition-colors cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-[#7D5E16]" aria-hidden="true" />
+              <FileText className="w-3.5 h-3.5 text-[var(--theme-accent-text)]" aria-hidden="true" />
               <span>Booking Confirmation</span>
             </button>
           </div>
@@ -648,7 +648,7 @@ export function CustomerRequestsView({
                       existingReview.moderationStatus === 'approved'
                         ? 'bg-[var(--theme-accent-tint)] text-[var(--theme-accent-text)] border-[var(--theme-accent-border)]'
                         : existingReview.moderationStatus === 'rejected'
-                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                          ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-800/70'
                           : 'bg-[var(--theme-card-subtle)] text-[var(--theme-primary)] border-[var(--theme-border)]'
                     }`}
                   >

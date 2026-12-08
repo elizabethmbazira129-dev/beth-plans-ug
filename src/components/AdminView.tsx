@@ -33,6 +33,7 @@ import {
   adminUpdateRequestStatus,
   adminUploadCatalogPhoto,
 } from '../client/firestoreService';
+import { ThemeToggleButton } from '../client/theme';
 import { CATALOG_SAMPLE_GALLERIES } from '../client/media';
 import {
   CATALOGS,
@@ -649,7 +650,7 @@ export function AdminView({
   const currentMeta = SECTION_META[activeSection];
 
   const renderSidebarBody = (isMobileDrawer = false) => (
-    <div className="h-full flex flex-col bg-[var(--theme-primary)] text-white select-none">
+    <div className="h-full flex flex-col bg-[var(--theme-nav-bg)] text-white select-none">
       {/* Top Identity Block */}
       <div className="px-4 pt-5 pb-4 border-b border-white/10 space-y-4">
         <div className="flex items-center justify-between gap-2">
@@ -728,8 +729,9 @@ export function AdminView({
         })}
       </nav>
 
-      {/* Bottom Sign out (Item 8) */}
-      <div className="p-3 border-t border-white/10">
+      {/* Bottom Theme Toggle & Sign out (Item 8) */}
+      <div className="p-3 border-t border-white/10 space-y-2">
+        <ThemeToggleButton variant="sidebar" />
         <button
           type="button"
           onClick={() => {
@@ -753,7 +755,7 @@ export function AdminView({
       </aside>
 
       {/* Mobile / Small Screen Top Bar with Left Hamburger Button */}
-      <header className="lg:hidden sticky top-0 z-30 h-14 bg-[var(--theme-primary)] text-white border-b border-white/10 px-3 flex items-center justify-between gap-3 shadow-sm">
+      <header className="lg:hidden sticky top-0 z-30 h-14 bg-[var(--theme-nav-bg)] text-white border-b border-white/10 px-3 flex items-center justify-between gap-2 shadow-sm">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -772,13 +774,16 @@ export function AdminView({
           </div>
         </div>
 
-        {(providerCounts.pending > 0 ||
-          requestCounts.awaitingAssignment > 0 ||
-          reviewCounts.pending > 0) && (
-          <span className="font-mono-tabular text-[11px] font-bold bg-[#C5A04A] text-[#171717] px-2.5 py-1 rounded-full shrink-0">
-            {providerCounts.pending + requestCounts.awaitingAssignment + reviewCounts.pending} open
-          </span>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {(providerCounts.pending > 0 ||
+            requestCounts.awaitingAssignment > 0 ||
+            reviewCounts.pending > 0) && (
+            <span className="font-mono-tabular text-[11px] font-bold bg-[#C5A04A] text-[#171717] px-2.5 py-1 rounded-full shrink-0">
+              {providerCounts.pending + requestCounts.awaitingAssignment + reviewCounts.pending} open
+            </span>
+          )}
+          <ThemeToggleButton variant="topbar" />
+        </div>
       </header>
 
       {/* Mobile Slide-In Drawer */}
@@ -1170,7 +1175,7 @@ export function AdminView({
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => handleTogglePortfolioVerified(pf, true)}
-                                    className="min-h-[44px] bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-dark)] disabled:opacity-50 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
+                                    className="min-h-[44px] bg-[var(--theme-accent-btn)] hover:bg-[var(--theme-accent-btn-hover)] disabled:opacity-50 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
                                   >
                                     Verify Portfolio
                                   </button>
@@ -1868,7 +1873,7 @@ export function AdminView({
                                   r.moderationStatus === 'approved'
                                     ? 'bg-[var(--theme-accent-tint)] text-[var(--theme-accent-text)] border-[var(--theme-accent-border)]'
                                     : r.moderationStatus === 'rejected'
-                                      ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                      ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-800/70'
                                       : 'bg-[var(--theme-card-subtle)] text-[var(--theme-primary)] border-[var(--theme-border)]'
                                 }`}
                               >
@@ -1929,7 +1934,7 @@ export function AdminView({
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleDeleteReview(r)}
-                              className="min-h-[44px] inline-flex items-center gap-1.5 border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 disabled:opacity-60 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition-colors"
+                              className="min-h-[44px] inline-flex items-center gap-1.5 border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-200 dark:hover:bg-rose-950/70 disabled:opacity-60 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Delete</span>
@@ -2108,7 +2113,7 @@ export function AdminView({
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => handleDeleteGalleryPhoto(photo)}
-                                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 border border-rose-200 bg-white hover:bg-rose-50 disabled:opacity-50 text-rose-700 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer"
+                                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 border border-rose-200 bg-white hover:bg-rose-50 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-200 dark:hover:bg-rose-950/70 disabled:opacity-50 text-rose-700 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                       <span>{isBusy ? 'Removing...' : 'Remove'}</span>

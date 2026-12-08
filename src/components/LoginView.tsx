@@ -209,7 +209,7 @@ export function LoginView({
           {errorMsg && (
             <div
               role="alert"
-              className="rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-800"
+              className="rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-800 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200"
             >
               {errorMsg}
             </div>

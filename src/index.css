@@ -1,13 +1,15 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
+    color-scheme: light;
     --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-serif: "Playfair Display", Georgia, Cambria, serif;
     --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-    /* BETH EVENTS UG Luxury Gold, White, Champagne & Black Palette */
+    /* BETH EVENTS UG Luxury Gold, White, Champagne & Black Palette (Light Mode) */
     --theme-gold: #C5A04A;           /* Official Brand Gold */
     --theme-brand: #C5A04A;          /* Official Brand Gold */
     --theme-accent: #C5A04A;         /* Gold icons, star fills, highlights & borders */
@@ -18,8 +20,9 @@
     --theme-accent-tint: #F7F1E5;    /* Champagne highlight tint */
     --theme-accent-border: #C5A04A;  /* Official Gold highlight border */
 
-    --theme-primary: #171717;        /* Luxury Black: headings, dark navigation, footer, ink */
+    --theme-primary: #171717;        /* Luxury Black: headings & ink on light surfaces */
     --theme-primary-dark: #0D0D0D;   /* Deep Obsidian border & inset dark panels */
+    --theme-nav-bg: #171717;         /* Workspace sidebar & dark header bar */
 
     --theme-bg: #F7F1E5;             /* Champagne: warm luxury canvas */
     --theme-surface: #FFFFFF;        /* Pure White: forms, elevated panels, inputs */
@@ -33,11 +36,41 @@
     --theme-scrim: #171717;
   }
 
+  :root.dark {
+    color-scheme: dark;
+    /* BETH EVENTS UG Luxury Obsidian & Gold Palette (Dark Mode) */
+    --theme-gold: #C5A04A;
+    --theme-brand: #C5A04A;
+    --theme-accent: #C5A04A;
+    --theme-accent-btn: #7D5E16;       /* Rich antique gold primary CTA (>= 5.9:1 white text contrast) */
+    --theme-accent-btn-hover: #916F1E; /* Subtle gold hover */
+    --theme-accent-text: #E2BF6A;      /* Luminous champagne gold text on dark surfaces (>= 9.1:1) */
+    --theme-accent-on-dark: #E2BF6A;
+    --theme-accent-tint: #262015;      /* Deep dark gold-tinted callout background */
+    --theme-accent-border: #C5A04A;
+
+    --theme-primary: #F7F1E5;          /* Champagne heading ink on dark surfaces */
+    --theme-primary-dark: #FFFFFF;
+    --theme-nav-bg: #12110E;           /* Deep obsidian sidebar/header bar */
+
+    --theme-bg: #0D0D0D;               /* Deep Obsidian canvas */
+    --theme-surface: #171613;          /* Elevated dark charcoal panels & inputs */
+    --theme-card: #1C1A16;             /* Warm obsidian card surface */
+    --theme-card-subtle: #25221B;      /* Subtle warm dark tint */
+    --theme-border: #363024;           /* Antique-gold hairline border */
+
+    --theme-ink: #F7F1E5;              /* Champagne white body ink (>= 16:1 contrast) */
+    --theme-ink-muted: #C2B69E;        /* Warm sand muted ink (>= 8.4:1 contrast) */
+    --theme-danger: #FDA4AF;           /* High-contrast rose text on dark surfaces */
+    --theme-scrim: #050505;
+  }
+
   body {
     font-family: var(--font-body);
     background-color: var(--theme-bg);
     color: var(--theme-ink);
     -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2, h3, h4, h5, h6, .font-display {

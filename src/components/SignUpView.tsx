@@ -349,7 +349,7 @@ export function SignUpView({
                   className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
                 />
                 {fieldErrors.fullName && (
-                  <p className="text-xs text-red-700 mt-1">{fieldErrors.fullName}</p>
+                  <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.fullName}</p>
                 )}
               </div>
 
@@ -371,7 +371,7 @@ export function SignUpView({
                   className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] disabled:bg-[var(--theme-card-subtle)] disabled:text-[var(--theme-ink-muted)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
                 />
                 {fieldErrors.email && (
-                  <p className="text-xs text-red-700 mt-1">{fieldErrors.email}</p>
+                  <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.email}</p>
                 )}
               </div>
 
@@ -392,7 +392,7 @@ export function SignUpView({
                   className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
                 />
                 {fieldErrors.phone && (
-                  <p className="text-xs text-red-700 mt-1">{fieldErrors.phone}</p>
+                  <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.phone}</p>
                 )}
               </div>
 
@@ -416,7 +416,7 @@ export function SignUpView({
                   ))}
                 </select>
                 {fieldErrors.district && (
-                  <p className="text-xs text-red-700 mt-1">{fieldErrors.district}</p>
+                  <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.district}</p>
                 )}
               </div>
 
@@ -453,7 +453,7 @@ export function SignUpView({
                       </button>
                     </div>
                     {fieldErrors.password && (
-                      <p className="text-xs text-red-700 mt-1">{fieldErrors.password}</p>
+                      <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.password}</p>
                     )}
                   </div>
 
@@ -474,7 +474,7 @@ export function SignUpView({
                       className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
                     />
                     {fieldErrors.confirmPassword && (
-                      <p className="text-xs text-red-700 mt-1">{fieldErrors.confirmPassword}</p>
+                      <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.confirmPassword}</p>
                     )}
                   </div>
                 </>
@@ -512,7 +512,7 @@ export function SignUpView({
                     className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
                   />
                   {fieldErrors.businessName && (
-                    <p className="text-xs text-red-700 mt-1">{fieldErrors.businessName}</p>
+                    <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.businessName}</p>
                   )}
                 </div>
 
@@ -536,7 +536,7 @@ export function SignUpView({
                     ))}
                   </select>
                   {fieldErrors.catalog && (
-                    <p className="text-xs text-red-700 mt-1">{fieldErrors.catalog}</p>
+                    <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.catalog}</p>
                   )}
                 </div>
 
@@ -558,7 +558,7 @@ export function SignUpView({
                     className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
                   />
                   {fieldErrors.experienceYears && (
-                    <p className="text-xs text-red-700 mt-1">{fieldErrors.experienceYears}</p>
+                    <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.experienceYears}</p>
                   )}
                 </div>
               </div>
@@ -580,7 +580,7 @@ export function SignUpView({
                   required
                   className="w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
                 />
-                {fieldErrors.bio && <p className="text-xs text-red-700 mt-1">{fieldErrors.bio}</p>}
+                {fieldErrors.bio && <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.bio}</p>}
               </div>
             </div>
           )}
@@ -607,7 +607,7 @@ export function SignUpView({
               </span>
             </label>
             {fieldErrors.acceptedTerms && (
-              <p className="text-xs text-red-700">{fieldErrors.acceptedTerms}</p>
+              <p className="text-xs text-red-700 dark:text-rose-300">{fieldErrors.acceptedTerms}</p>
             )}
 
             {showTermsSummary && (
@@ -632,7 +632,7 @@ export function SignUpView({
           {formError && (
             <div
               role="alert"
-              className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800"
+              className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200"
             >
               {formError}
             </div>

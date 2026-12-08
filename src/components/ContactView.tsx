@@ -164,7 +164,7 @@ export function ContactView({
               <button
                 type="button"
                 onClick={onGoToAbout}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] hover:bg-[#EDE3CF] text-xs font-bold text-[var(--theme-primary)] px-4 py-2.5 transition-colors cursor-pointer"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] hover:bg-[var(--theme-card-subtle)] text-xs font-bold text-[var(--theme-primary)] px-4 py-2.5 transition-colors cursor-pointer"
               >
                 <span>Learn About BETH EVENTS UG</span>
               </button>

@@ -56,7 +56,7 @@ export function JobStatusLabel({ status }: { status: JobStatus }) {
       );
     case 'DISPUTED':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9F1239] whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--theme-danger)] whitespace-nowrap">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Disputed</span>
         </span>
@@ -82,7 +82,7 @@ export function ProviderStatusLabel({ status }: { status: ProviderStatus }) {
       );
     case 'suspended':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9F1239] whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--theme-danger)] whitespace-nowrap">
           <XCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Suspended</span>
         </span>
@@ -108,7 +108,7 @@ export function EscrowStatusLabel({ status }: { status: EscrowStatus }) {
       );
     case 'disputed':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9F1239] whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--theme-danger)] whitespace-nowrap">
           <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Disputed</span>
         </span>

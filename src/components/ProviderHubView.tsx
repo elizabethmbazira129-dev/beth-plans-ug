@@ -30,6 +30,7 @@ import {
   providerUpdateBusinessProfile,
   requestPasswordReset,
 } from '../client/firestoreService';
+import { ThemeToggleButton } from '../client/theme';
 import {
   DISTRICTS,
   formatUGX,
@@ -247,16 +248,19 @@ export function ProviderHubView({
   if (!providerProfile || providerProfile.status === 'pending') {
     return (
       <div className="min-h-screen flex flex-col bg-[var(--theme-bg)] text-[var(--theme-ink)]">
-        <header className="h-16 bg-[#171717] text-white border-b border-[#C5A04A]/25 px-4 sm:px-6 flex items-center justify-between">
+        <header className="h-16 bg-[var(--theme-nav-bg)] text-white border-b border-[#C5A04A]/25 px-4 sm:px-6 flex items-center justify-between gap-2">
           <BrandLogo variant="dark" size="sm" />
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2 transition-colors cursor-pointer"
-          >
-            <LogOut className="w-4 h-4 text-[#C5A04A]" aria-hidden="true" />
-            <span>Sign out</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggleButton variant="topbar" />
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2 transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4 text-[#C5A04A]" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 flex items-center justify-center px-4 py-10">
@@ -310,26 +314,29 @@ export function ProviderHubView({
   if (providerProfile.status === 'suspended') {
     return (
       <div className="min-h-screen flex flex-col bg-[var(--theme-bg)] text-[var(--theme-ink)]">
-        <header className="h-16 bg-[#171717] text-white border-b border-[#C5A04A]/25 px-4 sm:px-6 flex items-center justify-between">
+        <header className="h-16 bg-[var(--theme-nav-bg)] text-white border-b border-[#C5A04A]/25 px-4 sm:px-6 flex items-center justify-between gap-2">
           <BrandLogo variant="dark" size="sm" />
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2 transition-colors cursor-pointer"
-          >
-            <LogOut className="w-4 h-4 text-[#C5A04A]" aria-hidden="true" />
-            <span>Sign out</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggleButton variant="topbar" />
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2 transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4 text-[#C5A04A]" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 flex items-center justify-center px-4 py-10">
-          <section className="w-full max-w-xl bg-[var(--theme-surface)] border border-red-300 rounded-2xl p-6 sm:p-8 space-y-4 shadow-sm">
+          <section className="w-full max-w-xl bg-[var(--theme-surface)] border border-red-300 dark:border-rose-800/70 rounded-2xl p-6 sm:p-8 space-y-4 shadow-sm">
             <div className="flex items-start gap-3 pb-4 border-b border-[var(--theme-border)]">
-              <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200 text-[#9F1239] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200 text-[#9F1239] dark:bg-rose-950/50 dark:border-rose-800/70 dark:text-rose-200 flex items-center justify-center shrink-0">
                 <ShieldAlert className="w-5 h-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#9F1239]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--theme-danger)]">
                   Account Status
                 </p>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--theme-primary)]">
@@ -502,7 +509,7 @@ export function ProviderHubView({
       {/* Desktop Luxury Black Left Sidebar */}
       <aside
         aria-label="Provider Sidebar Navigation"
-        className="hidden lg:flex lg:flex-col lg:w-[272px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-[#171717] text-white border-r border-[#C5A04A]/25 select-none"
+        className="hidden lg:flex lg:flex-col lg:w-[272px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-[var(--theme-nav-bg)] text-white border-r border-[#C5A04A]/25 select-none"
       >
         <div className="px-4 pt-5 pb-4 border-b border-white/10 space-y-4">
           <BrandLogo variant="dark" size="sm" />
@@ -568,7 +575,8 @@ export function ProviderHubView({
           })}
         </nav>
 
-        <div className="p-3 border-t border-white/10">
+        <div className="p-3 border-t border-white/10 space-y-2">
+          <ThemeToggleButton variant="sidebar" />
           <button
             type="button"
             onClick={onSignOut}
@@ -581,25 +589,28 @@ export function ProviderHubView({
       </aside>
 
       {/* Mobile Slim Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 h-14 bg-[#171717] text-white border-b border-[#C5A04A]/25 px-4 flex items-center justify-between gap-3 shadow-sm">
+      <header className="lg:hidden sticky top-0 z-30 h-14 bg-[var(--theme-nav-bg)] text-white border-b border-[#C5A04A]/25 px-4 flex items-center justify-between gap-2 shadow-sm">
         <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-wider text-[#C5A04A] leading-none truncate">
             {providerProfile.businessName}
           </p>
           <p className="text-sm font-bold text-white truncate mt-0.5">{currentMeta.title}</p>
         </div>
-        {metrics.awaitingReplyCount > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              setStageFilter('AWAITING_REPLY');
-              selectSection('jobs');
-            }}
-            className="font-mono-tabular text-[11px] font-bold bg-[#C5A04A] text-[#171717] px-2.5 py-1 rounded-full shrink-0 cursor-pointer"
-          >
-            {metrics.awaitingReplyCount} new job{metrics.awaitingReplyCount === 1 ? '' : 's'}
-          </button>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {metrics.awaitingReplyCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setStageFilter('AWAITING_REPLY');
+                selectSection('jobs');
+              }}
+              className="font-mono-tabular text-[11px] font-bold bg-[#C5A04A] text-[#171717] px-2.5 py-1 rounded-full shrink-0 cursor-pointer"
+            >
+              {metrics.awaitingReplyCount} new job{metrics.awaitingReplyCount === 1 ? '' : 's'}
+            </button>
+          )}
+          <ThemeToggleButton variant="topbar" />
+        </div>
       </header>
 
       {/* Mobile "More" Action Sheet (My Payouts, Profile, Sign out) */}
@@ -664,7 +675,7 @@ export function ProviderHubView({
                 setMoreMenuOpen(false);
                 onSignOut();
               }}
-              className="w-full min-h-[48px] flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold border border-red-200 bg-red-50 text-[#9F1239] hover:bg-red-100 transition-colors cursor-pointer"
+              className="w-full min-h-[48px] flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold border border-red-200 bg-red-50 text-[#9F1239] hover:bg-red-100 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200 dark:hover:bg-rose-950/80 transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Sign out</span>
@@ -1090,14 +1101,14 @@ export function ProviderHubView({
                                       setDecliningReqId(req.id);
                                       setDeclineReasonDraft('');
                                     }}
-                                    className="min-h-[44px] inline-flex items-center justify-center gap-2 border border-[var(--theme-border)] bg-[var(--theme-surface)] hover:bg-red-50 hover:text-[#9F1239] hover:border-red-200 disabled:opacity-60 text-[var(--theme-ink)] text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer transition-colors"
+                                    className="min-h-[44px] inline-flex items-center justify-center gap-2 border border-[var(--theme-border)] bg-[var(--theme-surface)] hover:bg-red-50 hover:text-[#9F1239] hover:border-red-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-200 dark:hover:border-rose-800/70 disabled:opacity-60 text-[var(--theme-ink)] text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer transition-colors"
                                   >
                                     <XCircle className="w-4 h-4" aria-hidden="true" />
                                     <span>Decline</span>
                                   </button>
                                 </div>
                               ) : (
-                                <div className="bg-[var(--theme-bg)] border border-red-200 rounded-xl p-3.5 space-y-2.5">
+                                <div className="bg-[var(--theme-bg)] border border-red-200 dark:border-rose-800/70 rounded-xl p-3.5 space-y-2.5">
                                   <label
                                     htmlFor={`decline-reason-${req.id}`}
                                     className="block text-xs font-bold text-[var(--theme-primary)]"
@@ -1166,7 +1177,7 @@ export function ProviderHubView({
                           )}
 
                           {!isClosed && providerStage === 'declined' && (
-                            <div className="text-xs text-[#9F1239] bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 space-y-1">
+                            <div className="text-xs text-[#9F1239] bg-red-50 border border-red-200 dark:text-rose-200 dark:bg-rose-950/50 dark:border-rose-800/70 rounded-xl px-3.5 py-2.5 space-y-1">
                               <p className="font-bold">Declined</p>
                               {req.providerDeclineReason && (
                                 <p>Reason: {req.providerDeclineReason}</p>
@@ -1182,7 +1193,7 @@ export function ProviderHubView({
                           )}
 
                           {req.status === 'DISPUTED' && (
-                            <div className="text-xs font-semibold text-[#9F1239] bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                            <div className="text-xs font-semibold text-[#9F1239] bg-red-50 border border-red-200 dark:text-rose-200 dark:bg-rose-950/50 dark:border-rose-800/70 rounded-xl px-3.5 py-2.5">
                               Flagged for BETH EVENTS UG Admin dispute resolution.
                             </div>
                           )}
@@ -1483,7 +1494,7 @@ export function ProviderHubView({
                 {profileError && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800"
+                    className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200"
                   >
                     {profileError}
                   </div>

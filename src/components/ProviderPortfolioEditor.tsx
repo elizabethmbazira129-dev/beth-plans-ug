@@ -478,7 +478,7 @@ export function ProviderPortfolioEditor({
                 className="w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
               />
               {hasLiveContactWarning && (
-                <p role="alert" className="text-xs font-semibold text-red-700 mt-1">
+                <p role="alert" className="text-xs font-semibold text-red-700 dark:text-rose-300 mt-1">
                   Contact warning: Remove phone numbers, email addresses, or WhatsApp references
                   before saving.
                 </p>
@@ -707,7 +707,7 @@ export function ProviderPortfolioEditor({
                       type="button"
                       onClick={() => removePackageRow(idx)}
                       aria-label={`Remove package ${idx + 1}`}
-                      className="p-2 text-[var(--theme-ink-muted)] hover:text-red-700 cursor-pointer"
+                      className="p-2 text-[var(--theme-ink-muted)] hover:text-red-700 dark:hover:text-rose-300 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -805,7 +805,7 @@ export function ProviderPortfolioEditor({
           {formError && (
             <div
               role="alert"
-              className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800"
+              className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200"
             >
               {formError}
             </div>
