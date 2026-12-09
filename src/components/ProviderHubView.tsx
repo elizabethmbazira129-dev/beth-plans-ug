@@ -48,6 +48,7 @@ import {
 } from '../shared/types';
 import { BrandLogo } from './BrandLogo';
 import { CatalogIcon } from './CatalogIcon';
+import { SingleLocationSelector } from './LocationSelector';
 import { ProviderPortfolioEditor } from './ProviderPortfolioEditor';
 import { EscrowStatusLabel, JobStatusLabel } from './StatusText';
 
@@ -1392,25 +1393,15 @@ export function ProviderHubView({
                     />
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="prov-profile-district"
-                      className="block text-xs font-semibold text-[var(--theme-ink)] mb-1.5"
-                    >
-                      Primary District *
-                    </label>
-                    <select
-                      id="prov-profile-district"
+                  <div className="sm:col-span-2">
+                    <SingleLocationSelector
                       value={district}
-                      onChange={(e) => setDistrict(e.target.value as District)}
-                      className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
-                    >
-                      {safeArray(DISTRICTS).map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setDistrict}
+                      idPrefix="prov-profile"
+                      regionLabel="Primary Region *"
+                      districtLabel="Primary District *"
+                      inputBgClass="bg-[var(--theme-bg)]"
+                    />
                   </div>
 
                   <div>

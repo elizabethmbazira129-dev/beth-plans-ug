@@ -1583,8 +1583,8 @@ export async function saveOwnProviderPortfolio(
   const districtsServed = Array.from(
     new Set(safeArray<District>(payload.districtsServed).filter((d) => validDistrictsSet.has(d)))
   );
-  if (districtsServed.length < 1 || districtsServed.length > 20) {
-    throw new Error('Select between 1 and 20 Ugandan districts served.');
+  if (districtsServed.length < 1 || districtsServed.length > DISTRICTS.length) {
+    throw new Error(`Select between 1 and ${DISTRICTS.length} Ugandan districts served.`);
   }
 
   const yearsExperience = Math.round(Number(payload.yearsExperience));

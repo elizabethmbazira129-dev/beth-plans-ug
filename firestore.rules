@@ -60,7 +60,36 @@ service cloud.firestore {
     }
 
     function ugandaDistricts() {
-      return ['Kampala', 'Wakiso', 'Entebbe', 'Jinja'];
+      return [
+        // Central Region
+        'Buikwe', 'Bukomansimbi', 'Butambala', 'Buvuma', 'Entebbe', 'Gomba',
+        'Kalangala', 'Kalungu', 'Kampala', 'Kassanda', 'Kayunga', 'Kiboga',
+        'Kyankwanzi', 'Kyotera', 'Luweero', 'Lwengo', 'Lyantonde', 'Masaka',
+        'Mityana', 'Mpigi', 'Mubende', 'Mukono', 'Nakaseke', 'Nakasongola',
+        'Rakai', 'Ssembabule', 'Wakiso',
+        // Eastern Region
+        'Amuria', 'Budaka', 'Bududa', 'Bugiri', 'Bugweri', 'Bukedea',
+        'Bukwo', 'Bulambuli', 'Busia', 'Butaleja', 'Butebo', 'Buyende',
+        'Iganga', 'Jinja', 'Kaberamaido', 'Kalaki', 'Kaliro', 'Kamuli',
+        'Kapchorwa', 'Kapelebyong', 'Katakwi', 'Kibuku', 'Kumi', 'Kween',
+        'Luuka', 'Manafwa', 'Mayuge', 'Mbale', 'Namayingo', 'Namisindwa',
+        'Namutumba', 'Ngora', 'Pallisa', 'Serere', 'Sironko', 'Soroti', 'Tororo',
+        // Northern Region
+        'Abim', 'Adjumani', 'Agago', 'Alebtong', 'Amolatar', 'Amudat',
+        'Amuru', 'Apac', 'Arua', 'Dokolo', 'Gulu', 'Kaabong',
+        'Karenga', 'Kitgum', 'Koboko', 'Kole', 'Kotido', 'Kwania',
+        'Lamwo', 'Lira', 'Madi-Okollo', 'Maracha', 'Moroto', 'Moyo',
+        'Nabilatuk', 'Nakapiripirit', 'Napak', 'Nebbi', 'Nwoya', 'Obongi',
+        'Omoro', 'Otuke', 'Oyam', 'Pader', 'Pakwach', 'Terego',
+        'Yumbe', 'Zombo',
+        // Western Region
+        'Buhweju', 'Buliisa', 'Bundibugyo', 'Bunyangabu', 'Bushenyi', 'Hoima',
+        'Ibanda', 'Isingiro', 'Kabale', 'Kabarole', 'Kagadi', 'Kakumiro',
+        'Kamwenge', 'Kanungu', 'Kasese', 'Kazo', 'Kibaale', 'Kikuube',
+        'Kiruhura', 'Kiryandongo', 'Kisoro', 'Kitagwenda', 'Kyegegwa', 'Kyenjojo',
+        'Masindi', 'Mbarara', 'Mitooma', 'Ntoroko', 'Ntungamo', 'Rubanda',
+        'Rubirizi', 'Rukiga', 'Rukungiri', 'Rwampara', 'Sheema'
+      ];
     }
 
     function isValidDistrict(d) {
@@ -353,7 +382,7 @@ service cloud.firestore {
         && isValidCatalog(data.catalog)
         && data.districtsServed is list
         && data.districtsServed.size() >= 1
-        && data.districtsServed.size() <= 20
+        && data.districtsServed.size() <= 137
         && data.districtsServed.hasOnly(ugandaDistricts())
         && data.yearsExperience is int && data.yearsExperience >= 1 && data.yearsExperience <= 60
         && data.eventsCompleted is int && data.eventsCompleted >= 0 && data.eventsCompleted <= 10000

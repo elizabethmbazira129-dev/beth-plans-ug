@@ -51,7 +51,7 @@ export function AboutView({
             <p className="text-sm text-[#F5E6E3]/90 leading-relaxed max-w-2xl">
               BETH PLANS UG is a premier event and function organizer marketplace built for hosts
               planning weddings, kwanjula introductions, graduations, private parties, and
-              executive corporate gatherings across Kampala, Entebbe, Wakiso, and Jinja.
+              executive corporate gatherings across Uganda.
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
               <button
@@ -141,7 +141,7 @@ export function AboutView({
           </div>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--theme-ink-muted)]">
             <MapPin className="w-4 h-4 text-[#C5A04A]" aria-hidden="true" />
-            <span>Kampala · Entebbe · Wakiso · Jinja &amp; Nationwide</span>
+            <span>Across Uganda · Central · Eastern · Northern · Western</span>
           </span>
         </div>
 

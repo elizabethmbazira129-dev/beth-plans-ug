@@ -1206,7 +1206,7 @@ export default function App() {
             <div className="space-y-3">
               <BrandLogo variant="dark" size="md" />
               <p className="text-[#F5E6E3]/90">
-                Event &amp; Function Organizer · Kampala · Entebbe · Wakiso · Jinja
+                Event &amp; Function Organizer · Across Uganda
               </p>
               <p className="text-[11px] text-[#C5A04A]">
                 © {new Date().getFullYear()} BETH PLANS UG. All rights reserved.

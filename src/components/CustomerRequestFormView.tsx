@@ -8,7 +8,6 @@ import {
 } from '../client/firestoreService';
 import {
   CATALOGS,
-  DISTRICTS,
   FUNCTION_TYPES,
   getCatalogName,
   safeArray,
@@ -19,6 +18,7 @@ import {
 } from '../shared/types';
 import { BrandLogo } from './BrandLogo';
 import { CatalogIcon } from './CatalogIcon';
+import { SingleLocationSelector } from './LocationSelector';
 
 interface CustomerRequestFormViewProps {
   user: User;
@@ -347,25 +347,14 @@ export function CustomerRequestFormView({
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="req-district"
-                className="block text-xs font-semibold text-[var(--theme-ink)] mb-1.5"
-              >
-                District *
-              </label>
-              <select
-                id="req-district"
+            <div className="sm:col-span-2">
+              <SingleLocationSelector
                 value={district}
-                onChange={(e) => setDistrict(e.target.value as District)}
-                className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] px-3.5 py-2.5 text-sm bg-[var(--theme-surface)] text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
-              >
-                {safeArray(DISTRICTS).map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+                onChange={setDistrict}
+                idPrefix="req"
+                regionLabel="Event Region *"
+                districtLabel="Event District *"
+              />
             </div>
 
             <div className="sm:col-span-2">
@@ -380,7 +369,7 @@ export function CustomerRequestFormView({
                 type="text"
                 value={landmark}
                 onChange={(e) => setLandmark(e.target.value)}
-                placeholder="e.g., Near Kololo Airstrip main gate, Kampala"
+                placeholder="e.g., Near Independence Park or main town center"
                 required
                 className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] px-3.5 py-2.5 text-sm bg-[var(--theme-surface)] text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
               />

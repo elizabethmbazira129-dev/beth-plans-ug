@@ -17,6 +17,7 @@ import {
   type District,
 } from '../shared/types';
 import { BrandLogo } from './BrandLogo';
+import { SingleLocationSelector } from './LocationSelector';
 
 interface SignUpViewProps {
   googleUser: User | null;
@@ -397,24 +398,13 @@ export function SignUpView({
               </div>
 
               <div>
-                <label
-                  htmlFor="su-district"
-                  className="block text-xs font-semibold text-[var(--theme-ink)] mb-1"
-                >
-                  District / Region *
-                </label>
-                <select
-                  id="su-district"
+                <SingleLocationSelector
                   value={district}
-                  onChange={(e) => setDistrict(e.target.value as District)}
-                  className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
-                >
-                  {safeArray(DISTRICTS).map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setDistrict}
+                  idPrefix="su"
+                  regionLabel="Region *"
+                  districtLabel="District *"
+                />
                 {fieldErrors.district && (
                   <p className="text-xs text-red-700 dark:text-rose-300 mt-1">{fieldErrors.district}</p>
                 )}

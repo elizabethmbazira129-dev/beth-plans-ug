@@ -8,6 +8,7 @@ import {
 } from '../client/firestoreService';
 import { DISTRICTS, safeArray, type District, type UserAccount } from '../shared/types';
 import { BrandLogo } from './BrandLogo';
+import { SingleLocationSelector } from './LocationSelector';
 
 interface CustomerProfileViewProps {
   user: User;
@@ -176,25 +177,14 @@ export function CustomerProfileView({
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="profile-district"
-              className="block text-xs font-semibold text-[var(--theme-ink)] mb-1.5"
-            >
-              Default District *
-            </label>
-            <select
-              id="profile-district"
+          <div className="sm:col-span-2">
+            <SingleLocationSelector
               value={district}
-              onChange={(e) => setDistrict(e.target.value as District)}
-              className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
-            >
-              {safeArray(DISTRICTS).map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
+              onChange={setDistrict}
+              idPrefix="profile"
+              regionLabel="Default Region *"
+              districtLabel="Default District *"
+            />
           </div>
         </div>
 

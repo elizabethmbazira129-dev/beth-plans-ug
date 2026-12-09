@@ -6,7 +6,182 @@ export type FunctionType =
   | 'Corporate'
   | 'Other';
 
-export type District = 'Kampala' | 'Wakiso' | 'Entebbe' | 'Jinja';
+export type UgandaRegion = 'Central' | 'Eastern' | 'Northern' | 'Western';
+
+export const UGANDA_REGIONS: readonly UgandaRegion[] = [
+  'Central',
+  'Eastern',
+  'Northern',
+  'Western',
+] as const;
+
+export const UGANDA_REGIONS_AND_DISTRICTS = {
+  Central: [
+    'Buikwe',
+    'Bukomansimbi',
+    'Butambala',
+    'Buvuma',
+    'Entebbe',
+    'Gomba',
+    'Kalangala',
+    'Kalungu',
+    'Kampala',
+    'Kassanda',
+    'Kayunga',
+    'Kiboga',
+    'Kyankwanzi',
+    'Kyotera',
+    'Luweero',
+    'Lwengo',
+    'Lyantonde',
+    'Masaka',
+    'Mityana',
+    'Mpigi',
+    'Mubende',
+    'Mukono',
+    'Nakaseke',
+    'Nakasongola',
+    'Rakai',
+    'Ssembabule',
+    'Wakiso',
+  ],
+  Eastern: [
+    'Amuria',
+    'Budaka',
+    'Bududa',
+    'Bugiri',
+    'Bugweri',
+    'Bukedea',
+    'Bukwo',
+    'Bulambuli',
+    'Busia',
+    'Butaleja',
+    'Butebo',
+    'Buyende',
+    'Iganga',
+    'Jinja',
+    'Kaberamaido',
+    'Kalaki',
+    'Kaliro',
+    'Kamuli',
+    'Kapchorwa',
+    'Kapelebyong',
+    'Katakwi',
+    'Kibuku',
+    'Kumi',
+    'Kween',
+    'Luuka',
+    'Manafwa',
+    'Mayuge',
+    'Mbale',
+    'Namayingo',
+    'Namisindwa',
+    'Namutumba',
+    'Ngora',
+    'Pallisa',
+    'Serere',
+    'Sironko',
+    'Soroti',
+    'Tororo',
+  ],
+  Northern: [
+    'Abim',
+    'Adjumani',
+    'Agago',
+    'Alebtong',
+    'Amolatar',
+    'Amudat',
+    'Amuru',
+    'Apac',
+    'Arua',
+    'Dokolo',
+    'Gulu',
+    'Kaabong',
+    'Karenga',
+    'Kitgum',
+    'Koboko',
+    'Kole',
+    'Kotido',
+    'Kwania',
+    'Lamwo',
+    'Lira',
+    'Madi-Okollo',
+    'Maracha',
+    'Moroto',
+    'Moyo',
+    'Nabilatuk',
+    'Nakapiripirit',
+    'Napak',
+    'Nebbi',
+    'Nwoya',
+    'Obongi',
+    'Omoro',
+    'Otuke',
+    'Oyam',
+    'Pader',
+    'Pakwach',
+    'Terego',
+    'Yumbe',
+    'Zombo',
+  ],
+  Western: [
+    'Buhweju',
+    'Buliisa',
+    'Bundibugyo',
+    'Bunyangabu',
+    'Bushenyi',
+    'Hoima',
+    'Ibanda',
+    'Isingiro',
+    'Kabale',
+    'Kabarole',
+    'Kagadi',
+    'Kakumiro',
+    'Kamwenge',
+    'Kanungu',
+    'Kasese',
+    'Kazo',
+    'Kibaale',
+    'Kikuube',
+    'Kiruhura',
+    'Kiryandongo',
+    'Kisoro',
+    'Kitagwenda',
+    'Kyegegwa',
+    'Kyenjojo',
+    'Masindi',
+    'Mbarara',
+    'Mitooma',
+    'Ntoroko',
+    'Ntungamo',
+    'Rubanda',
+    'Rubirizi',
+    'Rukiga',
+    'Rukungiri',
+    'Rwampara',
+    'Sheema',
+  ],
+} as const;
+
+export type District =
+  | (typeof UGANDA_REGIONS_AND_DISTRICTS.Central)[number]
+  | (typeof UGANDA_REGIONS_AND_DISTRICTS.Eastern)[number]
+  | (typeof UGANDA_REGIONS_AND_DISTRICTS.Northern)[number]
+  | (typeof UGANDA_REGIONS_AND_DISTRICTS.Western)[number];
+
+export function getRegionForDistrict(district: string | undefined | null): UgandaRegion {
+  if (!district) return 'Central';
+  for (const region of UGANDA_REGIONS) {
+    if ((UGANDA_REGIONS_AND_DISTRICTS[region] as readonly string[]).includes(district)) {
+      return region;
+    }
+  }
+  return 'Central';
+}
+
+export function getDistrictsForRegion(region: UgandaRegion): readonly District[] {
+  return UGANDA_REGIONS_AND_DISTRICTS[region];
+}
 
 export type JobStatus =
   | 'REQUESTED'
@@ -175,7 +350,12 @@ export const FUNCTION_TYPES: FunctionType[] = [
   'Other',
 ];
 
-export const DISTRICTS: District[] = ['Kampala', 'Wakiso', 'Entebbe', 'Jinja'];
+export const DISTRICTS: District[] = [
+  ...UGANDA_REGIONS_AND_DISTRICTS.Central,
+  ...UGANDA_REGIONS_AND_DISTRICTS.Eastern,
+  ...UGANDA_REGIONS_AND_DISTRICTS.Northern,
+  ...UGANDA_REGIONS_AND_DISTRICTS.Western,
+];
 
 export const PAYMENT_METHODS: {
   id: PaymentMethod;

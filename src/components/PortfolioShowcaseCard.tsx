@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  DISTRICTS,
   formatUGX,
   getCatalogName,
   safeArray,
@@ -105,7 +106,13 @@ export function PortfolioShowcaseCard({
                 {getCatalogName(portfolio.catalog)}
               </span>
               <span aria-hidden="true">·</span>
-              <span>{districts.join(' / ')}</span>
+              <span title={districts.join(', ')}>
+                {districts.length >= DISTRICTS.length
+                  ? `All Uganda (${DISTRICTS.length} districts)`
+                  : districts.length > 5
+                    ? `${districts.slice(0, 4).join(', ')} +${districts.length - 4} more (${districts.length} districts)`
+                    : districts.join(' / ')}
+              </span>
               {portfolio.verified ? (
                 <>
                   <span aria-hidden="true">·</span>

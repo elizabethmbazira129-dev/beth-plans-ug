@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  Check,
   Eye,
   ImagePlus,
   Loader2,
@@ -18,7 +17,6 @@ import {
 } from '../client/firestoreService';
 import {
   CATALOGS,
-  DISTRICTS,
   safeArray,
   type CatalogId,
   type District,
@@ -26,6 +24,7 @@ import {
   type ProviderPortfolio,
   type ProviderProfile,
 } from '../shared/types';
+import { MultiDistrictLocationSelector } from './LocationSelector';
 import { PortfolioShowcaseCard } from './PortfolioShowcaseCard';
 
 interface ProviderPortfolioEditorProps {
@@ -221,17 +220,6 @@ export function ProviderPortfolioEditor({
   const removeWorkPhoto = (idx: number) => {
     setWorkPhotos((prev) => safeArray<string>(prev).filter((_, i) => i !== idx));
     setWorkPhotoPublicIds((prev) => safeArray<string>(prev).filter((_, i) => i !== idx));
-  };
-
-  const toggleDistrict = (d: District) => {
-    setDistrictsServed((prev) => {
-      const current = safeArray<District>(prev);
-      if (current.includes(d)) {
-        if (current.length <= 1) return current;
-        return current.filter((item) => item !== d);
-      }
-      return [...current, d];
-    });
   };
 
   const addPackageRow = () => {
@@ -494,31 +482,13 @@ export function ProviderPortfolioEditor({
 
             <div className="space-y-2">
               <span className="block text-xs font-semibold text-[var(--theme-ink)]">
-                Districts Served (select 1–20) *
+                Districts Served Across Uganda (choose every district you serve) *
               </span>
-              <div className="flex flex-wrap gap-2">
-                {safeArray(DISTRICTS).map((d) => {
-                  const selected = districtsServed.includes(d);
-                  return (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => toggleDistrict(d)}
-                      aria-pressed={selected}
-                      className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
-                        selected
-                          ? 'border-[var(--theme-accent)] bg-[var(--theme-card-subtle)] text-[var(--theme-primary)]'
-                          : 'border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-ink)] hover:bg-[var(--theme-card-subtle)]/50'
-                      }`}
-                    >
-                      {selected && (
-                        <Check className="w-3.5 h-3.5 text-[var(--theme-accent)]" aria-hidden="true" />
-                      )}
-                      <span>{d}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <MultiDistrictLocationSelector
+                selectedDistricts={districtsServed}
+                onChange={setDistrictsServed}
+                primaryDistrict={providerProfile.district}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

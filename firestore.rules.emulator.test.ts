@@ -31,6 +31,7 @@ import {
   type FirebaseStorage,
 } from 'firebase/storage';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import { DISTRICTS } from './src/shared/types';
 
 const PROJECT_ID = 'static-rig-n4cnq';
 const ADMIN_EMAIL = 'elizabethmbazira129@gmail.com';
@@ -41,7 +42,7 @@ const CUSTOMER_B = 'customer_b';
 const PROVIDER_PENDING = 'provider_pending';
 const PROVIDER_APPROVED = 'provider_approved';
 const PROVIDER_OTHER = 'provider_other';
-const UGANDA_DISTRICTS = ['Kampala', 'Wakiso', 'Entebbe', 'Jinja'] as const;
+const UGANDA_DISTRICTS = DISTRICTS;
 
 function getFutureUgandaDateStr(daysAhead = 30): string {
   const ms = Date.now() + 3 * 60 * 60 * 1000 + daysAhead * 24 * 60 * 60 * 1000;
@@ -2005,26 +2006,30 @@ describe('Beth Plans UG Firestore & Storage Security Rules (Emulator Suite)', ()
       const appDb = approvedProviderDb();
       const adm = adminEmailDb();
 
-      // 1. Every Uganda district dropdown value succeeds on customer create; invalid district rejected
-      for (const dist of UGANDA_DISTRICTS) {
-        const reqId = `REQ_DIST_${dist.toUpperCase()}`;
+      // 1. Every Uganda district dropdown value (all 137 districts across 4 regions) succeeds on customer create; invalid district rejected
+      for (let i = 0; i < UGANDA_DISTRICTS.length; i += 40) {
+        const chunk = UGANDA_DISTRICTS.slice(i, i + 40);
         const batch = writeBatch(custDb);
-        batch.set(
-          doc(custDb, 'requests', reqId),
-          makeRequestDoc({
-            id: reqId,
-            district: dist,
-            guestCount: 1, // minimum 1 allowed
-            createdAt: serverTimestamp(),
+        for (const dist of chunk) {
+          const safeDistKey = dist.replace(/[^A-Za-z0-9]+/g, '_').toUpperCase();
+          const reqId = `REQ_DIST_${safeDistKey}`;
+          batch.set(
+            doc(custDb, 'requests', reqId),
+            makeRequestDoc({
+              id: reqId,
+              district: dist,
+              guestCount: 1, // minimum 1 allowed
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            })
+          );
+          batch.set(doc(custDb, 'requests', reqId, 'private', 'contact'), {
+            customerId: CUSTOMER_A,
+            hostName: 'Alice Host',
+            hostPhone: '0772111222',
             updatedAt: serverTimestamp(),
-          })
-        );
-        batch.set(doc(custDb, 'requests', reqId, 'private', 'contact'), {
-          customerId: CUSTOMER_A,
-          hostName: 'Alice Host',
-          hostPhone: '0772111222',
-          updatedAt: serverTimestamp(),
-        });
+          });
+        }
         await assertSucceeds(batch.commit());
       }
 
@@ -2034,7 +2039,7 @@ describe('Beth Plans UG Firestore & Storage Security Rules (Emulator Suite)', ()
           doc(custDb, 'requests', 'REQ_BAD_DIST'),
           makeRequestDoc({
             id: 'REQ_BAD_DIST',
-            district: 'Mbarara',
+            district: 'Nairobi',
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           })
@@ -3012,7 +3017,7 @@ describe('Beth Plans UG Firestore & Storage Security Rules (Emulator Suite)', ()
         )
       );
 
-      // 5) Valid create & update by approved PROVIDER_OTHER with Cloudinary URLs + public_ids succeeds (including all Uganda districts and up to 20 districtsServed)
+      // 5) Valid create & update by approved PROVIDER_OTHER with Cloudinary URLs + public_ids succeeds (including all 137 Uganda districts)
       await assertSucceeds(
         setDoc(
           doc(otherProvDb, 'portfolios', PROVIDER_OTHER),
@@ -3046,12 +3051,12 @@ describe('Beth Plans UG Firestore & Storage Security Rules (Emulator Suite)', ()
         updateDoc(doc(otherProvDb, 'portfolios', PROVIDER_OTHER), {
           eventsCompleted: 55,
           startingPriceUgx: 1800000,
-          districtsServed: Array(20).fill('Kampala'),
+          districtsServed: Array(137).fill('Kampala'),
           updatedAt: serverTimestamp(),
         })
       );
-      // Reject 0 districts, 21 districts, or unsupported district outside dropdown
-      for (const badDistricts of [[], ['Gulu'], Array(21).fill('Kampala')]) {
+      // Reject 0 districts, 138 districts, or unsupported district outside Uganda
+      for (const badDistricts of [[], ['Nairobi'], Array(138).fill('Kampala')]) {
         await assertFails(
           updateDoc(doc(otherProvDb, 'portfolios', PROVIDER_OTHER), {
             districtsServed: badDistricts,
@@ -3358,9 +3363,15 @@ describe('Beth Plans UG Firestore & Storage Security Rules (Emulator Suite)', ()
           updatedAt: serverTimestamp(),
         })
       );
-      await assertFails(
+      await assertSucceeds(
         updateDoc(doc(custADbRef, 'users', CUSTOMER_A), {
           district: 'Mbarara',
+          updatedAt: serverTimestamp(),
+        })
+      );
+      await assertFails(
+        updateDoc(doc(custADbRef, 'users', CUSTOMER_A), {
+          district: 'Nairobi',
           updatedAt: serverTimestamp(),
         })
       );

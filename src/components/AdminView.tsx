@@ -38,12 +38,16 @@ import { CATALOG_SAMPLE_GALLERIES } from '../client/media';
 import {
   CATALOGS,
   PAYMENT_METHODS,
+  UGANDA_REGIONS,
   formatUGX,
   getCatalogName,
+  getDistrictsForRegion,
+  getRegionForDistrict,
   safeArray,
   type AuditLogEntry,
   type CatalogGalleryPhoto,
   type CatalogId,
+  type District,
   type EscrowPayment,
   type EscrowStatus,
   type EventRequest,
@@ -56,6 +60,7 @@ import {
   type ProviderStatus,
   type RequestPrivateContact,
   type ReviewModerationStatus,
+  type UgandaRegion,
   type UserAccount,
   type VerifiedReview,
 } from '../shared/types';
@@ -146,13 +151,18 @@ export function AdminView({
 
   // Per-section filter state
   const [providerFilter, setProviderFilter] = useState<ProviderFilter>('all');
+  const [providerRegionFilter, setProviderRegionFilter] = useState<'all' | UgandaRegion>('all');
+  const [providerDistrictFilter, setProviderDistrictFilter] = useState<'all' | District>('all');
   const [requestFilter, setRequestFilter] = useState<RequestFilter>('all');
+  const [requestRegionFilter, setRequestRegionFilter] = useState<'all' | UgandaRegion>('all');
+  const [requestDistrictFilter, setRequestDistrictFilter] = useState<'all' | District>('all');
   const [escrowFilter, setEscrowFilter] = useState<EscrowFilter>('all');
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
 
   // Action & draft state
   const [busyId, setBusyId] = useState<string | null>(null);
   const [assignDrafts, setAssignDrafts] = useState<Record<string, string>>({});
+  const [showAllDistrictsMap, setShowAllDistrictsMap] = useState<Record<string, boolean>>({});
   const [quoteDrafts, setQuoteDrafts] = useState<Record<string, string>>({});
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [depositMethodDrafts, setDepositMethodDrafts] = useState<Record<string, PaymentMethod>>({});
@@ -294,11 +304,34 @@ export function AdminView({
     };
   }, [reviews]);
 
+  const providerServesDistrict = (
+    prov: ProviderProfile,
+    targetDistrict: District
+  ): boolean => {
+    if (prov.district === targetDistrict) return true;
+    const pf = portfoliosByUid[prov.uid];
+    return safeArray<District>(pf?.districtsServed).includes(targetDistrict);
+  };
+
   const filteredProviders = useMemo(() => {
-    const list = safeArray<ProviderProfile>(providers);
-    if (providerFilter === 'all') return list;
-    return list.filter((p) => p.status === providerFilter);
-  }, [providers, providerFilter]);
+    return safeArray<ProviderProfile>(providers).filter((p) => {
+      if (providerFilter !== 'all' && p.status !== providerFilter) return false;
+      if (providerDistrictFilter !== 'all') {
+        const pf = portfoliosByUid[p.uid];
+        const served = safeArray<District>(pf?.districtsServed);
+        if (p.district !== providerDistrictFilter && !served.includes(providerDistrictFilter)) {
+          return false;
+        }
+      } else if (providerRegionFilter !== 'all') {
+        const pf = portfoliosByUid[p.uid];
+        const served = safeArray<District>(pf?.districtsServed);
+        const primaryMatch = getRegionForDistrict(p.district) === providerRegionFilter;
+        const servedMatch = served.some((d) => getRegionForDistrict(d) === providerRegionFilter);
+        if (!primaryMatch && !servedMatch) return false;
+      }
+      return true;
+    });
+  }, [providers, providerFilter, providerRegionFilter, providerDistrictFilter, portfoliosByUid]);
 
   const orphanPortfolios = useMemo(
     () => safeArray<ProviderPortfolio>(portfolios).filter((pf) => !providersByUid[pf.uid]),
@@ -306,10 +339,19 @@ export function AdminView({
   );
 
   const filteredRequests = useMemo(() => {
-    const list = safeArray<EventRequest>(requests);
-    if (requestFilter === 'all') return list;
-    return list.filter((r) => r.status === requestFilter);
-  }, [requests, requestFilter]);
+    return safeArray<EventRequest>(requests).filter((r) => {
+      if (requestFilter !== 'all' && r.status !== requestFilter) return false;
+      if (requestDistrictFilter !== 'all' && r.district !== requestDistrictFilter) return false;
+      if (
+        requestDistrictFilter === 'all' &&
+        requestRegionFilter !== 'all' &&
+        getRegionForDistrict(r.district) !== requestRegionFilter
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [requests, requestFilter, requestRegionFilter, requestDistrictFilter]);
 
   const filteredPayments = useMemo(() => {
     const list = safeArray<EscrowPayment>(payments);
@@ -1005,27 +1047,67 @@ export function AdminView({
           {/* 2. PROVIDERS */}
           {activeSection === 'providers' && (
             <div className="space-y-5">
-              {/* Status Filter Bar */}
-              <div className="flex flex-wrap items-center gap-2">
-                {([
-                  { id: 'all', label: `All (${providerCounts.all})` },
-                  { id: 'pending', label: `Pending (${providerCounts.pending})` },
-                  { id: 'approved', label: `Approved (${providerCounts.approved})` },
-                  { id: 'suspended', label: `Suspended (${providerCounts.suspended})` },
-                ] as { id: ProviderFilter; label: string }[]).map((filterItem) => (
-                  <button
-                    key={filterItem.id}
-                    type="button"
-                    onClick={() => setProviderFilter(filterItem.id)}
-                    className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                      providerFilter === filterItem.id
-                        ? 'bg-[var(--theme-accent-btn)] text-white border-[var(--theme-accent-btn)] shadow-sm'
-                        : 'bg-[var(--theme-card)] text-[var(--theme-primary)] border-[var(--theme-border)] hover:bg-[var(--theme-card-subtle)]'
-                    }`}
+              {/* Status & Location Filter Bar */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {([
+                    { id: 'all', label: `All (${providerCounts.all})` },
+                    { id: 'pending', label: `Pending (${providerCounts.pending})` },
+                    { id: 'approved', label: `Approved (${providerCounts.approved})` },
+                    { id: 'suspended', label: `Suspended (${providerCounts.suspended})` },
+                  ] as { id: ProviderFilter; label: string }[]).map((filterItem) => (
+                    <button
+                      key={filterItem.id}
+                      type="button"
+                      onClick={() => setProviderFilter(filterItem.id)}
+                      className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                        providerFilter === filterItem.id
+                          ? 'bg-[var(--theme-accent-btn)] text-white border-[var(--theme-accent-btn)] shadow-sm'
+                          : 'bg-[var(--theme-card)] text-[var(--theme-primary)] border-[var(--theme-border)] hover:bg-[var(--theme-card-subtle)]'
+                      }`}
+                    >
+                      {filterItem.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Filter providers by Uganda region"
+                    value={providerRegionFilter}
+                    onChange={(e) => {
+                      const nextReg = e.target.value as 'all' | UgandaRegion;
+                      setProviderRegionFilter(nextReg);
+                      setProviderDistrictFilter('all');
+                    }}
+                    className="min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-2 text-xs font-semibold text-[var(--theme-ink)]"
                   >
-                    {filterItem.label}
-                  </button>
-                ))}
+                    <option value="all">All Regions</option>
+                    {UGANDA_REGIONS.map((r) => (
+                      <option key={r} value={r}>
+                        {r} Region
+                      </option>
+                    ))}
+                  </select>
+
+                  {providerRegionFilter !== 'all' && (
+                    <select
+                      aria-label="Filter providers by district served"
+                      value={providerDistrictFilter}
+                      onChange={(e) =>
+                        setProviderDistrictFilter(e.target.value as 'all' | District)
+                      }
+                      className="min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-2 text-xs font-semibold text-[var(--theme-ink)]"
+                    >
+                      <option value="all">All {providerRegionFilter} Districts</option>
+                      {getDistrictsForRegion(providerRegionFilter).map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
               </div>
 
               <section className="bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-sm">
@@ -1088,7 +1170,12 @@ export function AdminView({
                                   {getCatalogName(p.catalog)}
                                 </span>
                                 <span aria-hidden="true">·</span>
-                                <span>{p.district}</span>
+                                <span>
+                                  {p.district} ({getRegionForDistrict(p.district)})
+                                  {pf && safeArray(pf.districtsServed).length > 0
+                                    ? ` · Serves ${safeArray(pf.districtsServed).length} district${safeArray(pf.districtsServed).length === 1 ? '' : 's'}`
+                                    : ''}
+                                </span>
                                 <span aria-hidden="true">·</span>
                                 <span className="font-mono-tabular">
                                   {completedCount} completed job{completedCount === 1 ? '' : 's'}
@@ -1227,31 +1314,71 @@ export function AdminView({
           {/* 3. REQUESTS & ASSIGNMENT */}
           {activeSection === 'requests' && (
             <div className="space-y-5">
-              {/* Status Filter Bar */}
-              <div className="flex flex-wrap items-center gap-2">
-                {([
-                  { id: 'all', label: `All (${requestCounts.all})` },
-                  { id: 'REQUESTED', label: `Awaiting Assignment (${requestCounts.REQUESTED})` },
-                  { id: 'ASSIGNED', label: `Assigned (${requestCounts.ASSIGNED})` },
-                  { id: 'PROPOSED', label: `Quoted (${requestCounts.PROPOSED})` },
-                  { id: 'DEPOSIT_PAID', label: `Deposit Paid (${requestCounts.DEPOSIT_PAID})` },
-                  { id: 'IN_PROGRESS', label: `In Progress (${requestCounts.IN_PROGRESS})` },
-                  { id: 'COMPLETED', label: `Completed (${requestCounts.COMPLETED})` },
-                  { id: 'DISPUTED', label: `Disputed (${requestCounts.DISPUTED})` },
-                ] as { id: RequestFilter; label: string }[]).map((filterItem) => (
-                  <button
-                    key={filterItem.id}
-                    type="button"
-                    onClick={() => setRequestFilter(filterItem.id)}
-                    className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                      requestFilter === filterItem.id
-                        ? 'bg-[var(--theme-accent-btn)] text-white border-[var(--theme-accent-btn)] shadow-sm'
-                        : 'bg-[var(--theme-card)] text-[var(--theme-primary)] border-[var(--theme-border)] hover:bg-[var(--theme-card-subtle)]'
-                    }`}
+              {/* Status & Location Filter Bar */}
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {([
+                    { id: 'all', label: `All (${requestCounts.all})` },
+                    { id: 'REQUESTED', label: `Awaiting Assignment (${requestCounts.REQUESTED})` },
+                    { id: 'ASSIGNED', label: `Assigned (${requestCounts.ASSIGNED})` },
+                    { id: 'PROPOSED', label: `Quoted (${requestCounts.PROPOSED})` },
+                    { id: 'DEPOSIT_PAID', label: `Deposit Paid (${requestCounts.DEPOSIT_PAID})` },
+                    { id: 'IN_PROGRESS', label: `In Progress (${requestCounts.IN_PROGRESS})` },
+                    { id: 'COMPLETED', label: `Completed (${requestCounts.COMPLETED})` },
+                    { id: 'DISPUTED', label: `Disputed (${requestCounts.DISPUTED})` },
+                  ] as { id: RequestFilter; label: string }[]).map((filterItem) => (
+                    <button
+                      key={filterItem.id}
+                      type="button"
+                      onClick={() => setRequestFilter(filterItem.id)}
+                      className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                        requestFilter === filterItem.id
+                          ? 'bg-[var(--theme-accent-btn)] text-white border-[var(--theme-accent-btn)] shadow-sm'
+                          : 'bg-[var(--theme-card)] text-[var(--theme-primary)] border-[var(--theme-border)] hover:bg-[var(--theme-card-subtle)]'
+                      }`}
+                    >
+                      {filterItem.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Filter requests by Uganda region"
+                    value={requestRegionFilter}
+                    onChange={(e) => {
+                      const nextReg = e.target.value as 'all' | UgandaRegion;
+                      setRequestRegionFilter(nextReg);
+                      setRequestDistrictFilter('all');
+                    }}
+                    className="min-h-[42px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-2 text-xs font-semibold text-[var(--theme-ink)]"
                   >
-                    {filterItem.label}
-                  </button>
-                ))}
+                    <option value="all">All Uganda Regions</option>
+                    {UGANDA_REGIONS.map((r) => (
+                      <option key={r} value={r}>
+                        {r} Region
+                      </option>
+                    ))}
+                  </select>
+
+                  {requestRegionFilter !== 'all' && (
+                    <select
+                      aria-label="Filter requests by district"
+                      value={requestDistrictFilter}
+                      onChange={(e) =>
+                        setRequestDistrictFilter(e.target.value as 'all' | District)
+                      }
+                      className="min-h-[42px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)] px-3 py-2 text-xs font-semibold text-[var(--theme-ink)]"
+                    >
+                      <option value="all">All {requestRegionFilter} Districts</option>
+                      {getDistrictsForRegion(requestRegionFilter).map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
               </div>
 
               <section className="bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-2xl overflow-hidden shadow-sm">
@@ -1350,35 +1477,106 @@ export function AdminView({
                             </div>
 
                             <div className="lg:col-span-6 bg-[var(--theme-bg)] border border-[var(--theme-border)] rounded-xl p-4 space-y-3">
-                              <div className="flex flex-col sm:flex-row gap-2">
-                                <select
-                                  aria-label={`Assign approved provider for ${req.trackerCode}`}
-                                  value={selectedProvUid}
-                                  onChange={(e) =>
-                                    setAssignDrafts((prev) => ({
-                                      ...prev,
-                                      [req.id]: e.target.value,
-                                    }))
-                                  }
-                                  className="flex-1 min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3 py-2 text-xs font-medium text-[var(--theme-ink)]"
-                                >
-                                  <option value="">Select Approved Provider...</option>
-                                  {approvedProviders.map((prov) => (
-                                    <option key={prov.uid} value={prov.uid}>
-                                      {prov.businessName} — {getCatalogName(prov.catalog)} (
-                                      {prov.district})
-                                    </option>
-                                  ))}
-                                </select>
-                                <button
-                                  type="button"
-                                  disabled={isBusy || !selectedProvUid}
-                                  onClick={() => handleAssignProvider(req)}
-                                  className="min-h-[44px] bg-[var(--theme-accent-btn)] hover:bg-[var(--theme-accent-btn-hover)] disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap cursor-pointer transition-colors"
-                                >
-                                  {req.assignedProviderId ? 'Reassign' : 'Assign Job'}
-                                </button>
-                              </div>
+                              {(() => {
+                                const districtMatched = approvedProviders
+                                  .filter((prov) => providerServesDistrict(prov, req.district))
+                                  .sort((a, b) => {
+                                    const aCat = a.catalog === req.catalog ? 0 : 1;
+                                    const bCat = b.catalog === req.catalog ? 0 : 1;
+                                    return aCat - bCat;
+                                  });
+                                const exactCatalogMatches = districtMatched.filter(
+                                  (prov) => prov.catalog === req.catalog
+                                ).length;
+                                const showAllUganda = Boolean(showAllDistrictsMap[req.id]);
+                                const baseCandidates = showAllUganda
+                                  ? [...approvedProviders].sort((a, b) => {
+                                      const aServes = providerServesDistrict(a, req.district) ? 0 : 1;
+                                      const bServes = providerServesDistrict(b, req.district) ? 0 : 1;
+                                      if (aServes !== bServes) return aServes - bServes;
+                                      const aCat = a.catalog === req.catalog ? 0 : 1;
+                                      const bCat = b.catalog === req.catalog ? 0 : 1;
+                                      return aCat - bCat;
+                                    })
+                                  : districtMatched;
+                                const selectableProviders =
+                                  assignedProvider &&
+                                  !baseCandidates.some((p) => p.uid === assignedProvider.uid)
+                                    ? [assignedProvider, ...baseCandidates]
+                                    : baseCandidates;
+
+                                return (
+                                  <>
+                                    <div className="flex flex-col sm:flex-row gap-2">
+                                      <select
+                                        aria-label={`Assign approved provider for ${req.trackerCode}`}
+                                        value={selectedProvUid}
+                                        onChange={(e) =>
+                                          setAssignDrafts((prev) => ({
+                                            ...prev,
+                                            [req.id]: e.target.value,
+                                          }))
+                                        }
+                                        className="flex-1 min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3 py-2 text-xs font-medium text-[var(--theme-ink)]"
+                                      >
+                                        <option value="">
+                                          {selectableProviders.length === 0
+                                            ? `No approved providers serve ${req.district} yet`
+                                            : `Select Approved Provider (${req.district})...`}
+                                        </option>
+                                        {selectableProviders.map((prov) => {
+                                          const servesReqDist = providerServesDistrict(
+                                            prov,
+                                            req.district
+                                          );
+                                          return (
+                                            <option key={prov.uid} value={prov.uid}>
+                                              {prov.businessName} — {getCatalogName(prov.catalog)} (
+                                              {servesReqDist ? `Serves ${req.district}` : prov.district})
+                                            </option>
+                                          );
+                                        })}
+                                      </select>
+                                      <button
+                                        type="button"
+                                        disabled={isBusy || !selectedProvUid}
+                                        onClick={() => handleAssignProvider(req)}
+                                        className="min-h-[44px] bg-[var(--theme-accent-btn)] hover:bg-[var(--theme-accent-btn-hover)] disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap cursor-pointer transition-colors"
+                                      >
+                                        {req.assignedProviderId ? 'Reassign' : 'Assign Job'}
+                                      </button>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--theme-ink-muted)]">
+                                      <span>
+                                        Matching <strong className="text-[var(--theme-primary)]">{req.district}</strong>:{' '}
+                                        <span className="font-mono-tabular font-semibold">
+                                          {districtMatched.length}
+                                        </span>{' '}
+                                        serving district ·{' '}
+                                        <span className="font-mono-tabular font-semibold">
+                                          {exactCatalogMatches}
+                                        </span>{' '}
+                                        in {getCatalogName(req.catalog)}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setShowAllDistrictsMap((prev) => ({
+                                            ...prev,
+                                            [req.id]: !showAllUganda,
+                                          }))
+                                        }
+                                        className="font-bold text-[var(--theme-accent-text)] hover:underline cursor-pointer"
+                                      >
+                                        {showAllUganda
+                                          ? `Filter to ${req.district} only`
+                                          : 'Show all Uganda providers'}
+                                      </button>
+                                    </div>
+                                  </>
+                                );
+                              })()}
 
                               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                                 <div className="flex flex-wrap items-center gap-2">

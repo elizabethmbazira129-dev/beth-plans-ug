@@ -124,12 +124,12 @@ export function ContactView({
                   <MapPin className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="space-y-0.5">
-                  <p className="text-xs font-bold text-[var(--theme-ink-muted)]">Service Regions</p>
+                  <p className="text-xs font-bold text-[var(--theme-ink-muted)]">Service Coverage</p>
                   <p className="text-sm font-bold text-[var(--theme-primary)]">
-                    Kampala · Entebbe · Wakiso · Jinja
+                    Across Uganda
                   </p>
                   <p className="text-xs text-[var(--theme-ink-muted)]">
-                    Supporting all districts across Uganda via curated bookings.
+                    Central · Eastern · Northern · Western Regions.
                   </p>
                 </div>
               </div>
@@ -216,7 +216,7 @@ export function ContactView({
                 type="text"
                 value={eventDistrict}
                 onChange={(e) => setEventDistrict(e.target.value)}
-                placeholder="Kampala, Entebbe, Wakiso..."
+                placeholder="e.g., Kampala, Mbarara, Gulu, Mbale..."
                 className="w-full min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 py-2.5 text-sm text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[#C5A04A]"
               />
             </div>

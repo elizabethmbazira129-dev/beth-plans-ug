@@ -28,6 +28,7 @@ import {
   formatUGX,
   getCatalogName,
   safeArray,
+  type District,
   type EscrowPayment,
   type EventRequest,
   type PaymentMethod,
@@ -36,6 +37,7 @@ import {
   type VerifiedReview,
 } from '../shared/types';
 import { BRAND_LOGO_OFFICIAL_SRC, BrandLogo } from './BrandLogo';
+import { SingleLocationSelector } from './LocationSelector';
 import { PortfolioShowcaseCard } from './PortfolioShowcaseCard';
 import { EscrowStatusLabel, JobStatusLabel } from './StatusText';
 
@@ -98,6 +100,7 @@ export function CustomerRequestsView({
   const [editingReqId, setEditingReqId] = useState<string | null>(null);
   const [editBriefDraft, setEditBriefDraft] = useState<string>('');
   const [editGuestsDraft, setEditGuestsDraft] = useState<string>('100');
+  const [editDistrictDraft, setEditDistrictDraft] = useState<District>('Kampala');
   const [editLandmarkDraft, setEditLandmarkDraft] = useState<string>('');
   const [isSavingEdit, setIsSavingEdit] = useState<boolean>(false);
   const [inspectingProviderId, setInspectingProviderId] = useState<string | null>(null);
@@ -208,7 +211,7 @@ export function CustomerRequestsView({
     </div>
     <div class="brief"><div class="label">Event Brief</div>${escapeHtml(req.brief)}</div>
     <div class="footer">
-      <span>BETH PLANS UG · Event &amp; Function Organizer · Kampala · Entebbe · Wakiso · Jinja</span>
+      <span>BETH PLANS UG · Event &amp; Function Organizer · Across Uganda</span>
       <span>Verified Concierge Ledger Document</span>
     </div>
   </div>
@@ -230,6 +233,7 @@ export function CustomerRequestsView({
     setEditingReqId(req.id);
     setEditBriefDraft(req.brief);
     setEditGuestsDraft(String(req.guestCount));
+    setEditDistrictDraft(req.district);
     setEditLandmarkDraft(req.landmark);
   };
 
@@ -241,7 +245,7 @@ export function CustomerRequestsView({
         brief: editBriefDraft,
         guestCount: parsedGuests,
         date: req.date,
-        district: req.district,
+        district: editDistrictDraft,
         landmark: editLandmarkDraft,
       });
       setEditingReqId(null);
@@ -483,6 +487,13 @@ export function CustomerRequestsView({
                   className="min-h-[44px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3 py-2 text-sm sm:text-xs text-[var(--theme-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--theme-primary)]"
                 />
               </div>
+              <SingleLocationSelector
+                value={editDistrictDraft}
+                onChange={setEditDistrictDraft}
+                idPrefix={`edit-req-${req.id}`}
+                regionLabel="Event Region"
+                districtLabel="Event District"
+              />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"

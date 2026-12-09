@@ -205,7 +205,7 @@ export function VisitorHeroView({
           </div>
 
           <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#C5A04A]">
-            EVENT &amp; FUNCTION ORGANIZER · KAMPALA · ENTEBBE · WAKISO · JINJA
+            EVENT &amp; FUNCTION ORGANIZER · ACROSS UGANDA
           </p>
 
           <h1 className="font-serif-luxury uppercase font-bold text-white text-[30px] sm:text-5xl lg:text-[60px] leading-[1.06] tracking-[0.025em] text-balance max-w-2xl mt-2 sm:mt-3">
