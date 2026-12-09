@@ -17,6 +17,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
+import { CONCIERGE_EMAIL, CONTACT_NUMBERS } from '../client/contactConfig';
 import {
   ALLOWED_PORTFOLIO_IMAGE_TYPES,
   MAX_PORTFOLIO_IMAGE_BYTES,
@@ -212,7 +213,7 @@ export function CustomerRequestsView({
     <div class="brief"><div class="label">Event Brief</div>${escapeHtml(req.brief)}</div>
     <div class="footer">
       <span>BETH PLANS UG · Event &amp; Function Organizer · Across Uganda</span>
-      <span>Verified Concierge Ledger Document</span>
+      <span>${escapeHtml(CONCIERGE_EMAIL)} · ${escapeHtml(CONTACT_NUMBERS.map((n) => n.display).join(' / '))}</span>
     </div>
   </div>
 </body>
@@ -1185,7 +1186,7 @@ export function CustomerRequestsView({
 
             <div className="pt-3 border-t border-[#E5D9C3] flex flex-wrap items-center justify-between gap-3 no-print">
               <span className="text-[11px] text-[#524B3E]">
-                BETH PLANS UG · Event &amp; Function Organizer
+                BETH PLANS UG · {CONCIERGE_EMAIL} · {CONTACT_NUMBERS.map((n) => n.display).join(' / ')}
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <button

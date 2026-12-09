@@ -5,10 +5,14 @@ import {
   BriefcaseBusiness,
   ClipboardList,
   LogOut,
+  Mail,
+  MessageCircle,
+  Phone,
   ShieldCheck,
   UserRound,
   X,
 } from 'lucide-react';
+import { CONCIERGE_EMAIL, CONTACT_NUMBERS } from './client/contactConfig';
 import {
   computeMarketplaceSummary,
   signOutUser,
@@ -44,6 +48,7 @@ import { CustomerProfileView } from './components/CustomerProfileView';
 import { CustomerRequestFormView } from './components/CustomerRequestFormView';
 import { CustomerRequestsView } from './components/CustomerRequestsView';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { LoginView } from './components/LoginView';
 import { PortalRouteGuard } from './components/PortalRouteGuard';
 import { ProviderHubView } from './components/ProviderHubView';
@@ -1202,12 +1207,42 @@ export default function App() {
             appRole === 'customer' ? 'pb-16 md:pb-0' : ''
           }`}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 text-xs">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-xs">
             <div className="space-y-3">
               <BrandLogo variant="dark" size="md" />
               <p className="text-[#F5E6E3]/90">
                 Event &amp; Function Organizer · Across Uganda
               </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[#F5E6E3]/90">
+                <a
+                  href={`mailto:${CONCIERGE_EMAIL}`}
+                  className="inline-flex items-center gap-1.5 hover:text-[#C5A04A] transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#C5A04A] shrink-0" aria-hidden="true" />
+                  <span>{CONCIERGE_EMAIL}</span>
+                </a>
+                {CONTACT_NUMBERS.map((num) => (
+                  <span key={`footer-${num.id}`} className="inline-flex items-center gap-2">
+                    <a
+                      href={num.telHref}
+                      className="inline-flex items-center gap-1 hover:text-[#C5A04A] transition-colors"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-[#C5A04A] shrink-0" aria-hidden="true" />
+                      <span>{num.display}</span>
+                    </a>
+                    <a
+                      href={num.waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Chat on WhatsApp ${num.display}`}
+                      className="inline-flex items-center gap-1 text-[#C5A04A] hover:underline font-semibold"
+                    >
+                      <MessageCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </span>
+                ))}
+              </div>
               <p className="text-[11px] text-[#C5A04A]">
                 © {new Date().getFullYear()} BETH PLANS UG. All rights reserved.
               </p>
@@ -1249,6 +1284,9 @@ export default function App() {
           </div>
         </footer>
       )}
+
+      {/* Floating WhatsApp Concierge Selector (Bottom-right across all pages) */}
+      <FloatingWhatsAppButton hasMobileBottomBar={appRole === 'customer'} />
     </div>
   );
 }

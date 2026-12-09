@@ -3,11 +3,19 @@ import {
   ArrowRight,
   Clock,
   Copy,
+  ExternalLink,
   Mail,
   MapPin,
+  MessageCircle,
+  Phone,
   Send,
   ShieldCheck,
 } from 'lucide-react';
+import {
+  CONCIERGE_EMAIL,
+  CONTACT_NUMBERS,
+  buildConciergeMailto,
+} from '../client/contactConfig';
 import { BrandLogo } from './BrandLogo';
 
 interface ContactViewProps {
@@ -16,8 +24,6 @@ interface ContactViewProps {
   onGoToAbout: () => void;
   onNotify: (message: string, tone?: 'success' | 'error' | 'info') => void;
 }
-
-const CONCIERGE_EMAIL = 'elizabethmbazira129@gmail.com';
 
 export function ContactView({
   isSignedIn,
@@ -38,13 +44,11 @@ export function ContactView({
     }
   };
 
-  const mailtoHref = `mailto:${CONCIERGE_EMAIL}?subject=${encodeURIComponent(
-    `BETH PLANS UG Concierge Inquiry${senderName.trim() ? ` — ${senderName.trim()}` : ''}`
-  )}&body=${encodeURIComponent(
-    `Hello BETH PLANS UG Concierge,\n\nName: ${senderName.trim() || 'Guest'}\nDistrict: ${eventDistrict}\n\nInquiry:\n${
-      inquiryMessage.trim() || 'I would like to inquire about planning an upcoming celebration.'
-    }`
-  )}`;
+  const mailtoHref = buildConciergeMailto({
+    senderName,
+    eventDistrict,
+    inquiryMessage,
+  });
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-8">
@@ -115,6 +119,64 @@ export function ContactView({
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Copy address</span>
                     </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg)] border border-[#C5A04A]/50 text-[#C5A04A] flex items-center justify-center shrink-0">
+                  <Phone className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <p className="text-xs font-bold text-[var(--theme-ink-muted)]">Phone</p>
+                  <div className="space-y-2">
+                    {CONTACT_NUMBERS.map((num) => (
+                      <div
+                        key={`phone-${num.id}`}
+                        className="flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <span className="text-sm font-bold text-[var(--theme-primary)]">
+                          {num.display}
+                        </span>
+                        <a
+                          href={num.telHref}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#171717] hover:bg-[#2a2a2a] border border-[#C5A04A]/60 text-[#C5A04A] text-xs font-bold px-3 py-1.5 transition-colors whitespace-nowrap"
+                        >
+                          <Phone className="w-3 h-3" aria-hidden="true" />
+                          <span>Call now</span>
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[var(--theme-bg)] border border-[#C5A04A]/50 text-[#C5A04A] flex items-center justify-center shrink-0">
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <p className="text-xs font-bold text-[var(--theme-ink-muted)]">WhatsApp</p>
+                  <div className="space-y-2">
+                    {CONTACT_NUMBERS.map((num) => (
+                      <div
+                        key={`wa-${num.id}`}
+                        className="flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <span className="text-sm font-bold text-[var(--theme-primary)]">
+                          {num.display}
+                        </span>
+                        <a
+                          href={num.waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#C5A04A] hover:bg-[#D5B362] text-[#171717] text-xs font-bold px-3 py-1.5 transition-colors whitespace-nowrap"
+                        >
+                          <span>Chat on WhatsApp</span>
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -242,7 +304,9 @@ export function ContactView({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[var(--theme-border)]">
             <div className="flex items-center gap-2 text-xs text-[var(--theme-ink-muted)]">
               <ShieldCheck className="w-4 h-4 text-[#C5A04A] shrink-0" aria-hidden="true" />
-              <span>For tracked quotes &amp; escrow receipts, sign up and submit a brief.</span>
+              <span>
+                Messages go to <strong className="text-[var(--theme-primary)]">{CONCIERGE_EMAIL}</strong>. For tracked quotes &amp; escrow receipts, sign up and submit a brief.
+              </span>
             </div>
 
             <a
