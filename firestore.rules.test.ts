@@ -1,5 +1,5 @@
 /**
- * Phase 0 Dirty Dozen Security Assertion Matrix for Beth Events UG Normalized Firestore Rules.
+ * Phase 0 Dirty Dozen Security Assertion Matrix for Beth Plans UG Normalized Firestore Rules.
  * Matches security_spec.md and firestore.rules across all 9 collection/subcollection paths.
  */
 

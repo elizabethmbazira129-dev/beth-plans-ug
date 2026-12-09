@@ -32,14 +32,14 @@ export function AboutView({
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_right,rgba(197,160,74,0.18),transparent_55%)]"
         />
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-6 sm:gap-10">
-          <div className="shrink-0 mx-auto md:mx-0">
+        <div className="relative flex flex-col md:flex-row items-start md:items-center gap-6 sm:gap-10">
+          <div className="shrink-0 mx-auto md:mx-0 bg-transparent border-0 p-0">
             <BrandLogo variant="dark" size="xl" />
           </div>
 
           <div className="space-y-3 text-center md:text-left">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C5A04A]">
-              About BETH EVENTS UG
+              About BETH PLANS UG · Event &amp; Function Organizer
             </p>
             <h1 className="font-serif-luxury text-2xl sm:text-4xl font-bold text-white leading-tight">
               Crafting Memorable Ugandan Celebrations With Protected Elegance.
@@ -48,8 +48,8 @@ export function AboutView({
               aria-hidden="true"
               className="w-16 h-[2px] bg-[#C5A04A] mx-auto md:mx-0"
             />
-            <p className="text-sm text-white/85 leading-relaxed max-w-2xl">
-              BETH EVENTS UG is a premier event and function organizer marketplace built for hosts
+            <p className="text-sm text-[#F5E6E3]/90 leading-relaxed max-w-2xl">
+              BETH PLANS UG is a premier event and function organizer marketplace built for hosts
               planning weddings, kwanjula introductions, graduations, private parties, and
               executive corporate gatherings across Kampala, Entebbe, Wakiso, and Jinja.
             </p>
@@ -78,7 +78,7 @@ export function AboutView({
       <section aria-labelledby="about-pillars-heading" className="space-y-4">
         <div className="space-y-1">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--theme-accent-text)]">
-            The BETH EVENTS UG Standard
+            The BETH PLANS UG Standard
           </p>
           <h2
             id="about-pillars-heading"
@@ -98,7 +98,7 @@ export function AboutView({
             </h3>
             <p className="text-xs sm:text-sm text-[var(--theme-ink-muted)] leading-relaxed">
               Every caterer, decorator, venue manager, MC, and photographer is reviewed and
-              approved by BETH EVENTS UG Admin before receiving client briefs.
+              approved by BETH PLANS UG Admin before receiving client briefs.
             </p>
           </article>
 
@@ -123,7 +123,7 @@ export function AboutView({
               Privacy-First Coordination
             </h3>
             <p className="text-xs sm:text-sm text-[var(--theme-ink-muted)] leading-relaxed">
-              Personal phone numbers and direct emails remain shielded within BETH EVENTS UG until a
+              Personal phone numbers and direct emails remain shielded within BETH PLANS UG until a
               confirmed booking authorizes contact release.
             </p>
           </article>

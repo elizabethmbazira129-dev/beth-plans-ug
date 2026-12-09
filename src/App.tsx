@@ -576,7 +576,7 @@ export default function App() {
       await new Promise((resolve) => setTimeout(resolve, 40));
       await signOutUser();
       navigateTo('/', true);
-      showToast('Signed out of BETH EVENTS UG.', 'info');
+      showToast('Signed out of BETH PLANS UG.', 'info');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Sign-out failed.', 'error');
     } finally {
@@ -646,7 +646,7 @@ export default function App() {
     if (appRole === 'loading') {
       return (
         <div className="py-16 text-center text-sm text-[var(--theme-ink-muted)]">
-          Loading your BETH EVENTS UG workspace...
+          Loading your BETH PLANS UG workspace...
         </div>
       );
     }
@@ -1007,12 +1007,12 @@ export default function App() {
                 isHomeHeroScrolled || !isVisitorHome ? 'is-scrolled' : ''
               }`}
             >
-              {/* Left: Official Transparent BETH EVENTS UG Logo */}
+              {/* Left: Official Transparent BETH PLANS UG Logo */}
               <button
                 type="button"
                 onClick={() => navigateTo(portalPath)}
-                aria-label="BETH EVENTS UG"
-                className="flex items-center shrink-0 whitespace-nowrap cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A04A] rounded-full"
+                aria-label="BETH PLANS UG"
+                className="flex items-center shrink-0 whitespace-nowrap cursor-pointer text-left bg-transparent border-0 p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A04A] rounded-full"
               >
                 <BrandLogo variant="header" mode="header" hideWordmarkOnMobile />
               </button>
@@ -1205,11 +1205,11 @@ export default function App() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 text-xs">
             <div className="space-y-3">
               <BrandLogo variant="dark" size="md" />
-              <p className="text-[#F7F1E5]/85">
-                Event &amp; Function Organizer Marketplace · Kampala · Entebbe · Wakiso · Jinja
+              <p className="text-[#F5E6E3]/90">
+                Event &amp; Function Organizer · Kampala · Entebbe · Wakiso · Jinja
               </p>
               <p className="text-[11px] text-[#C5A04A]">
-                © {new Date().getFullYear()} BETH EVENTS UG. All rights reserved.
+                © {new Date().getFullYear()} BETH PLANS UG. All rights reserved.
               </p>
             </div>
 

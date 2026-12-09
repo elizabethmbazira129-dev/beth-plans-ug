@@ -39,9 +39,9 @@ export function ContactView({
   };
 
   const mailtoHref = `mailto:${CONCIERGE_EMAIL}?subject=${encodeURIComponent(
-    `BETH EVENTS UG Concierge Inquiry${senderName.trim() ? ` — ${senderName.trim()}` : ''}`
+    `BETH PLANS UG Concierge Inquiry${senderName.trim() ? ` — ${senderName.trim()}` : ''}`
   )}&body=${encodeURIComponent(
-    `Hello BETH EVENTS UG Concierge,\n\nName: ${senderName.trim() || 'Guest'}\nDistrict: ${eventDistrict}\n\nInquiry:\n${
+    `Hello BETH PLANS UG Concierge,\n\nName: ${senderName.trim() || 'Guest'}\nDistrict: ${eventDistrict}\n\nInquiry:\n${
       inquiryMessage.trim() || 'I would like to inquire about planning an upcoming celebration.'
     }`
   )}`;
@@ -57,16 +57,16 @@ export function ContactView({
 
           <div className="space-y-3 text-center md:text-left">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C5A04A]">
-              Concierge &amp; Booking Desk
+              Event &amp; Function Organizer · Concierge Desk
             </p>
             <h1 className="font-serif-luxury text-2xl sm:text-4xl font-bold text-white leading-tight">
-              Speak With BETH EVENTS UG
+              Speak With BETH PLANS UG
             </h1>
             <div
               aria-hidden="true"
               className="w-16 h-[2px] bg-[#C5A04A] mx-auto md:mx-0"
             />
-            <p className="text-sm text-white/85 leading-relaxed max-w-2xl">
+            <p className="text-sm text-[#F5E6E3]/90 leading-relaxed max-w-2xl">
               Have questions about a tailored event brief, provider vetting, or escrow settlement?
               Reach our coordination desk directly or submit your event request in minutes.
             </p>
@@ -83,7 +83,7 @@ export function ContactView({
                 Official Channels
               </p>
               <h2 className="text-lg font-extrabold text-[var(--theme-primary)]">
-                BETH EVENTS UG Desk
+                BETH PLANS UG Desk
               </h2>
             </div>
 
@@ -166,7 +166,7 @@ export function ContactView({
                 onClick={onGoToAbout}
                 className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-bg)] hover:bg-[var(--theme-card-subtle)] text-xs font-bold text-[var(--theme-primary)] px-4 py-2.5 transition-colors cursor-pointer"
               >
-                <span>Learn About BETH EVENTS UG</span>
+                <span>Learn About BETH PLANS UG</span>
               </button>
             </div>
           </div>
@@ -227,7 +227,7 @@ export function ContactView({
               htmlFor="contact-message"
               className="block text-xs font-semibold text-[var(--theme-ink)] mb-1.5"
             >
-              How can BETH EVENTS UG assist you?
+              How can BETH PLANS UG assist you?
             </label>
             <textarea
               id="contact-message"

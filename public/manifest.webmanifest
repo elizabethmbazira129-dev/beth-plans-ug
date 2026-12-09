@@ -1,7 +1,7 @@
 {
-  "name": "BETH EVENTS UG",
-  "short_name": "BETH EVENTS UG",
-  "description": "Mobile-first event and function organizer marketplace connecting hosts with vetted providers across Kampala, Entebbe, Wakiso, and Jinja.",
+  "name": "BETH PLANS UG",
+  "short_name": "BETH PLANS UG",
+  "description": "BETH PLANS UG — Event & Function Organizer marketplace connecting hosts with vetted providers across Kampala, Entebbe, Wakiso, and Jinja.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F7F1E5",

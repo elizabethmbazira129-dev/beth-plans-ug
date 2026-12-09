@@ -1,6 +1,6 @@
-# Beth Events UG
+# Beth Plans UG
 
-Beth Events UG is a mobile-first event and function organizer marketplace built for Uganda (Kampala, Entebbe, Wakiso, and Jinja), connecting event hosts with vetted service providers through curated catalogs, admin coordination, verified portfolios, photo reviews, and escrow protection.
+Beth Plans UG is a mobile-first event and function organizer marketplace built for Uganda (Kampala, Entebbe, Wakiso, and Jinja), connecting event hosts with vetted service providers through curated catalogs, admin coordination, verified portfolios, photo reviews, and escrow protection.
 
 ## Portals & Roles
 

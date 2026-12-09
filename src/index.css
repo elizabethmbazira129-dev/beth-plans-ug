@@ -9,9 +9,11 @@
     --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-    /* BETH EVENTS UG Luxury Gold, White, Champagne & Black Palette (Light Mode) */
+    /* BETH PLANS UG Luxury Black, Gold, Blush Pink, White & Champagne Palette (Light Mode) */
     --theme-gold: #C5A04A;           /* Official Brand Gold */
     --theme-brand: #C5A04A;          /* Official Brand Gold */
+    --theme-blush: #F5E6E3;          /* Official Blush Pink */
+    --theme-blush-surface: #F5E6E3;  /* Soft Blush Pink highlight surface */
     --theme-accent: #C5A04A;         /* Gold icons, star fills, highlights & borders */
     --theme-accent-btn: #171717;     /* Luxury Black primary action buttons (17.7:1 white text contrast) */
     --theme-accent-btn-hover: #2C271F; /* Warm Charcoal Black button hover */
@@ -27,7 +29,7 @@
     --theme-bg: #F7F1E5;             /* Champagne: warm luxury canvas */
     --theme-surface: #FFFFFF;        /* Pure White: forms, elevated panels, inputs */
     --theme-card: #FFFFFF;           /* Pure White: elevated cards */
-    --theme-card-subtle: #F7F1E5;    /* Champagne subtle card tint */
+    --theme-card-subtle: #F5E6E3;    /* Blush Pink subtle card & highlight tint */
     --theme-border: #E5D9C3;         /* Soft Champagne-Gold hairline border */
 
     --theme-ink: #171717;            /* Luxury Black body & heading ink */
@@ -38,9 +40,11 @@
 
   :root.dark {
     color-scheme: dark;
-    /* BETH EVENTS UG Luxury Obsidian & Gold Palette (Dark Mode) */
+    /* BETH PLANS UG Luxury Obsidian & Gold Palette (Dark Mode) */
     --theme-gold: #C5A04A;
     --theme-brand: #C5A04A;
+    --theme-blush: #F5E6E3;
+    --theme-blush-surface: #251E1D;  /* Deep warm blush-tinted obsidian surface */
     --theme-accent: #C5A04A;
     --theme-accent-btn: #7D5E16;       /* Rich antique gold primary CTA (>= 5.9:1 white text contrast) */
     --theme-accent-btn-hover: #916F1E; /* Subtle gold hover */
@@ -56,7 +60,7 @@
     --theme-bg: #0D0D0D;               /* Deep Obsidian canvas */
     --theme-surface: #171613;          /* Elevated dark charcoal panels & inputs */
     --theme-card: #1C1A16;             /* Warm obsidian card surface */
-    --theme-card-subtle: #25221B;      /* Subtle warm dark tint */
+    --theme-card-subtle: #251E1D;      /* Subtle warm blush-obsidian tint */
     --theme-border: #363024;           /* Antique-gold hairline border */
 
     --theme-ink: #F7F1E5;              /* Champagne white body ink (>= 16:1 contrast) */

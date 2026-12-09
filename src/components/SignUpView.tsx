@@ -168,7 +168,7 @@ export function SignUpView({
         onNotify(
           accountType === 'provider'
             ? 'Provider application submitted. Waiting for Admin approval.'
-            : 'Welcome to BETH EVENTS UG. Your Customer account is active.',
+            : 'Welcome to BETH PLANS UG. Your Customer account is active.',
           'success'
         );
       } else {
@@ -216,7 +216,7 @@ export function SignUpView({
             <BrandLogo variant="light" size="md" subtitle="Client & Provider Registration" />
             <div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--theme-primary)] mt-1">
-                {isGoogleCompletion ? 'Finish Your Registration' : 'Sign up for BETH EVENTS UG'}
+                {isGoogleCompletion ? 'Finish Your Registration' : 'Sign up for BETH PLANS UG'}
               </h1>
               <p className="text-xs sm:text-sm text-[var(--theme-ink-muted)] mt-1">
                 {isGoogleCompletion
@@ -601,7 +601,7 @@ export function SignUpView({
                   onClick={() => setShowTermsSummary((s) => !s)}
                   className="font-semibold text-[var(--theme-primary)] hover:text-[var(--theme-accent-text)] underline cursor-pointer"
                 >
-                  BETH EVENTS UG Terms of Service and Privacy Policy
+                  BETH PLANS UG Terms of Service and Privacy Policy
                 </button>
                 . Personal contacts remain protected in private Firestore records.
               </span>
@@ -622,7 +622,7 @@ export function SignUpView({
                   only jobs assigned to their account.
                 </p>
                 <p>
-                  3. Escrow deposits are held in the BETH EVENTS UG ledger and released upon verified
+                  3. Escrow deposits are held in the BETH PLANS UG ledger and released upon verified
                   venue completion minus 10% platform commission.
                 </p>
               </div>

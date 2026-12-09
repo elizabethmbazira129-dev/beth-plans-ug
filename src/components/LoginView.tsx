@@ -59,7 +59,7 @@ export function LoginView({
         onNeedsVerification();
         return;
       }
-      onNotify('Signed in to BETH EVENTS UG.', 'success');
+      onNotify('Signed in to BETH PLANS UG.', 'success');
       onAuthenticated();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to sign in.';
@@ -82,7 +82,7 @@ export function LoginView({
       }
       if (res.status === 'needs_signup') {
         onNotify(
-          'No BETH EVENTS UG profile found for this Google account. Complete sign up below.',
+          'No BETH PLANS UG profile found for this Google account. Complete sign up below.',
           'info'
         );
         onNeedsGoogleRegistration();
@@ -133,11 +133,11 @@ export function LoginView({
           <div className="space-y-1 pt-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--theme-accent-text)]">
               <Lock className="w-3.5 h-3.5 text-[var(--theme-accent)]" aria-hidden="true" />
-              <span>BETH EVENTS UG Portal Access</span>
+              <span>BETH PLANS UG Portal Access</span>
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-[var(--theme-primary)]">Log in</h1>
             <p className="text-xs text-[var(--theme-ink-muted)]">
-              Sign in with your verified BETH EVENTS UG account to open your portal.
+              Sign in with your verified BETH PLANS UG account to open your portal.
             </p>
           </div>
         </div>

@@ -203,7 +203,7 @@ export function PortfolioShowcaseCard({
           {portfolio.bio}
         </p>
         <p className="text-[11px] text-[var(--theme-ink-muted)]">
-          All booking communication and payments remain protected inside BETH EVENTS UG without exposing
+          All booking communication and payments remain protected inside BETH PLANS UG without exposing
           personal phone, email, or WhatsApp details.
         </p>
       </div>
@@ -282,7 +282,7 @@ export function PortfolioShowcaseCard({
             Completed Booking Reviews ({providerReviews.length})
           </h3>
           <span className="text-xs text-[var(--theme-ink-muted)]">
-            Added exclusively by BETH EVENTS UG after completed bookings
+            Added exclusively by BETH PLANS UG after completed bookings
           </span>
         </div>
 

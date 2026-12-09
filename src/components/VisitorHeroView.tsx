@@ -160,7 +160,7 @@ export function VisitorHeroView({
     <div className="w-full">
       {/* Full-Bleed Luxury Hero (100vh full screen, floating transparent header above) */}
       <section
-        aria-label="Welcome to BETH EVENTS UG"
+        aria-label="Welcome to BETH PLANS UG"
         className="relative w-full hero-viewport-height overflow-hidden flex items-center bg-[#171717]"
       >
         {!heroImgFailed ? (
@@ -198,14 +198,14 @@ export function VisitorHeroView({
           className="absolute inset-0 pointer-events-none bg-[linear-gradient(0deg,rgba(23,23,23,0.88)_0%,rgba(23,23,23,0.34)_38%,rgba(23,23,23,0.12)_72%,rgba(23,23,23,0.62)_100%)]"
         />
 
-        {/* Vertically Centered, Left-Aligned Editorial Typography + Official Logo */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 lg:px-10 pt-22 sm:pt-28 pb-6 flex flex-col items-start text-left">
-          <div className="mb-3 sm:mb-4">
+        {/* Vertically Centered, Left-Aligned Editorial Typography + Official Logo (no z-index isolation so mix-blend-screen blends with hero) */}
+        <div className="relative max-w-7xl w-full mx-auto px-5 sm:px-8 lg:px-10 pt-22 sm:pt-28 pb-6 flex flex-col items-start text-left">
+          <div className="mb-3 sm:mb-4 bg-transparent border-0 p-0">
             <BrandLogo variant="dark" size="hero" />
           </div>
 
           <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#C5A04A]">
-            KAMPALA · ENTEBBE · WAKISO · JINJA
+            EVENT &amp; FUNCTION ORGANIZER · KAMPALA · ENTEBBE · WAKISO · JINJA
           </p>
 
           <h1 className="font-serif-luxury uppercase font-bold text-white text-[30px] sm:text-5xl lg:text-[60px] leading-[1.06] tracking-[0.025em] text-balance max-w-2xl mt-2 sm:mt-3">
@@ -217,7 +217,7 @@ export function VisitorHeroView({
             className="w-16 h-[2px] bg-[#C5A04A] my-3.5 sm:my-5"
           />
 
-          <p className="text-sm sm:text-base lg:text-lg text-[#F7F1E5]/95 font-normal leading-relaxed max-w-xl">
+          <p className="text-sm sm:text-base lg:text-lg text-[#F5E6E3]/95 font-normal leading-relaxed max-w-xl">
             Weddings, kwanjula, graduations and corporate events, all from one custom request.
           </p>
 

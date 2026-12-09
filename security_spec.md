@@ -1,4 +1,4 @@
-# Beth Events UG Security Specification (Hardened Least-Privilege & Mass-Assignment Protection)
+# Beth Plans UG Security Specification (Hardened Least-Privilege & Mass-Assignment Protection)
 
 ## 1. Security Principles & Data Invariants
 1. **Default-Deny Catch-All & Visitor Zero-Access**: `firestore.rules` starts with `match /{document=**} { allow read, write: if false; }`. Unauthenticated users (`request.auth == null`) and unverified accounts (`email_verified != true`) are denied across all collections (`users`, `providers`, `providerPrivate`, `requests`, `requests/private`, `requests/shared`, `payments`, `reviews`, `auditLogs`).

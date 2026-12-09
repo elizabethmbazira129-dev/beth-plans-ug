@@ -768,7 +768,7 @@ export function AdminView({
           </button>
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#C5A04A] leading-none">
-              BETH EVENTS UG · Admin
+              BETH PLANS UG · Admin
             </p>
             <p className="text-sm font-bold text-white truncate mt-0.5">{currentMeta.title}</p>
           </div>
@@ -814,7 +814,7 @@ export function AdminView({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--theme-border)]">
             <div className="space-y-1">
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--theme-accent-text)]">
-                BETH EVENTS UG Admin Console
+                BETH PLANS UG Admin Console
               </p>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--theme-primary)]">
                 {currentMeta.title}

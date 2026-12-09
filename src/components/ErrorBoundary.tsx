@@ -17,7 +17,7 @@ function formatFriendlyError(rawMessage: string): string {
     const parsed = JSON.parse(rawMessage) as { error?: string; operationType?: string };
     if (parsed && typeof parsed.error === 'string') {
       if (parsed.error.toLowerCase().includes('permission')) {
-        return 'Access was denied by BETH EVENTS UG security rules for this action.';
+        return 'Access was denied by BETH PLANS UG security rules for this action.';
       }
       return parsed.error;
     }
@@ -44,7 +44,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('BETH EVENTS UG UI ErrorBoundary caught an error:', error, errorInfo);
+    console.error('BETH PLANS UG UI ErrorBoundary caught an error:', error, errorInfo);
   }
 
   private handleReset = () => {
@@ -64,7 +64,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               </h1>
             </div>
             <p className="text-sm text-[var(--theme-ink-muted)] leading-relaxed">
-              BETH EVENTS UG encountered an issue while loading this workspace. You can reset the view to
+              BETH PLANS UG encountered an issue while loading this workspace. You can reset the view to
               continue safely.
             </p>
             {this.state.errorMessage && (

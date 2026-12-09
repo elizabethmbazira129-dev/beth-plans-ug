@@ -35,7 +35,7 @@ import {
   type UserAccount,
   type VerifiedReview,
 } from '../shared/types';
-import { BRAND_LOGO_TRANSPARENT_SRC, BrandLogo } from './BrandLogo';
+import { BRAND_LOGO_OFFICIAL_SRC, BrandLogo } from './BrandLogo';
 import { PortfolioShowcaseCard } from './PortfolioShowcaseCard';
 import { EscrowStatusLabel, JobStatusLabel } from './StatusText';
 
@@ -161,34 +161,34 @@ export function CustomerRequestsView({
     const payment = paymentsByRequestId[req.id];
     const logoUrl =
       typeof window !== 'undefined'
-        ? `${window.location.origin}${BRAND_LOGO_TRANSPARENT_SRC}`
-        : BRAND_LOGO_TRANSPARENT_SRC;
+        ? `${window.location.origin}${BRAND_LOGO_OFFICIAL_SRC}`
+        : BRAND_LOGO_OFFICIAL_SRC;
     const hostDisplay = escapeHtml(userAccount?.name || user.displayName || 'Valued Event Host');
     const docHtml = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>BETH EVENTS UG — Booking Confirmation ${escapeHtml(req.trackerCode)}</title>
+  <title>BETH PLANS UG — Booking Confirmation ${escapeHtml(req.trackerCode)}</title>
   <style>
     body { font-family: Georgia, 'Times New Roman', serif; background: #F7F1E5; color: #171717; margin: 0; padding: 32px 16px; }
     .sheet { max-width: 720px; margin: 0 auto; background: #FFFFFF; border: 2px solid #C5A04A; border-radius: 16px; padding: 36px; }
-    .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E5D9C3; padding-bottom: 20px; margin-bottom: 24px; gap: 16px; }
-    .logo { height: 92px; width: auto; object-fit: contain; }
-    .meta { text-align: right; font-family: Arial, sans-serif; font-size: 12px; color: #524B3E; }
-    .title { font-size: 22px; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 4px; color: #171717; }
-    .subtitle { font-family: Arial, sans-serif; font-size: 12px; color: #7D5E16; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    .header { display: flex; align-items: center; justify-content: space-between; background: #171717; color: #FFFFFF; border: 1px solid #C5A04A; border-radius: 12px; padding: 20px 24px; margin-bottom: 24px; gap: 16px; }
+    .logo { height: 84px; width: auto; object-fit: contain; mix-blend-mode: screen; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5)); background: transparent; border: 0; padding: 0; }
+    .meta { text-align: right; font-family: Arial, sans-serif; font-size: 12px; color: #F5E6E3; }
+    .title { font-size: 22px; text-transform: uppercase; letter-spacing: 0.08em; margin: 4px 0; color: #FFFFFF; }
+    .subtitle { font-family: Arial, sans-serif; font-size: 11px; color: #C5A04A; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-family: Arial, sans-serif; font-size: 13px; margin: 20px 0; }
     .box { background: #F7F1E5; border: 1px solid #E5D9C3; border-radius: 10px; padding: 12px 14px; }
     .label { font-size: 11px; color: #7D5E16; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
     .val { font-weight: 700; color: #171717; }
-    .brief { background: #FFFFFF; border: 1px solid #E5D9C3; border-radius: 10px; padding: 14px; font-family: Arial, sans-serif; font-size: 13px; line-height: 1.55; }
+    .brief { background: #F5E6E3; border: 1px solid #E5D9C3; border-radius: 10px; padding: 14px; font-family: Arial, sans-serif; font-size: 13px; line-height: 1.55; }
     .footer { margin-top: 28px; border-top: 1px solid #E5D9C3; padding-top: 14px; font-family: Arial, sans-serif; font-size: 11px; color: #524B3E; display: flex; justify-content: space-between; }
   </style>
 </head>
 <body>
   <div class="sheet">
     <div class="header">
-      <img src="${escapeHtml(logoUrl)}" alt="BETH EVENTS UG" class="logo" />
+      <img src="${escapeHtml(logoUrl)}" alt="BETH PLANS UG — Event & Function Organizer" class="logo" />
       <div class="meta">
         <div class="subtitle">Official Booking Confirmation</div>
         <h1 class="title">${escapeHtml(req.trackerCode)}</h1>
@@ -208,7 +208,7 @@ export function CustomerRequestsView({
     </div>
     <div class="brief"><div class="label">Event Brief</div>${escapeHtml(req.brief)}</div>
     <div class="footer">
-      <span>BETH EVENTS UG · Kampala · Entebbe · Wakiso · Jinja</span>
+      <span>BETH PLANS UG · Event &amp; Function Organizer · Kampala · Entebbe · Wakiso · Jinja</span>
       <span>Verified Concierge Ledger Document</span>
     </div>
   </div>
@@ -218,7 +218,7 @@ export function CustomerRequestsView({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `BETH_EVENTS_UG_Confirmation_${req.trackerCode}.html`;
+    link.download = `BETH_PLANS_UG_Confirmation_${req.trackerCode}.html`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -518,7 +518,7 @@ export function CustomerRequestsView({
               <p className="text-[11px] text-[var(--theme-ink-muted)]">
                 {assignedPortfolio
                   ? assignedPortfolio.verified
-                    ? 'Admin Verified Portfolio · Contact protected inside BETH EVENTS UG'
+                    ? 'Admin Verified Portfolio · Contact protected inside BETH PLANS UG'
                     : 'Assigned provider portfolio available'
                   : 'Provider profile appears once published by your assigned provider'}
               </p>
@@ -603,7 +603,7 @@ export function CustomerRequestsView({
                   Quote tracker <strong className="font-mono-tabular">{req.trackerCode}</strong> via{' '}
                   <strong>{activePaymentSpec.id}</strong> ({activePaymentSpec.subtitle}). Admin
                   verifies and records your 50% deposit ({formatUGX(req.depositAmount)}) into
-                  BETH EVENTS UG Escrow.
+                  BETH PLANS UG Escrow.
                 </p>
               </div>
             )}
@@ -614,12 +614,12 @@ export function CustomerRequestsView({
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs bg-[var(--theme-accent-tint)] px-4 py-3 rounded-xl border border-[#C5A04A]">
             <div className="flex items-center gap-3 min-w-0">
               <img
-                src={BRAND_LOGO_TRANSPARENT_SRC}
-                alt="BETH EVENTS UG official seal"
-                className="w-9 h-9 object-contain shrink-0"
+                src={BRAND_LOGO_OFFICIAL_SRC}
+                alt="BETH PLANS UG official seal"
+                className="w-10 h-7 object-contain bg-transparent border-0 p-0 [filter:drop-shadow(0_1px_2px_rgba(23,23,23,0.45))] dark:mix-blend-screen dark:[filter:drop-shadow(0_2px_8px_rgba(0,0,0,0.5))] shrink-0"
               />
               <span className="text-[var(--theme-ink)]">
-                BETH EVENTS UG Escrow Receipt{' '}
+                BETH PLANS UG Escrow Receipt{' '}
                 <span className="font-mono-tabular font-bold">{payment.id}</span> ·{' '}
                 {payment.method} ({payment.accountRef}) ·{' '}
                 <span className="font-mono-tabular font-bold">{formatUGX(payment.amount)}</span>
@@ -889,7 +889,7 @@ export function CustomerRequestsView({
         )}
       </div>
 
-      {/* Fresh Booking Confirmation Banner with Official BETH EVENTS UG Logo */}
+      {/* Fresh Booking Confirmation Banner with Official BETH PLANS UG Logo */}
       {newlySubmittedCodes.length > 0 && (
         <section
           aria-label="Booking Confirmation"
@@ -909,7 +909,7 @@ export function CustomerRequestsView({
                 </span>
               </p>
               <p className="text-xs text-white/80">
-                Your event brief has been logged in BETH EVENTS UG. Open or download your official
+                Your event brief has been logged in BETH PLANS UG. Open or download your official
                 confirmation document anytime.
               </p>
             </div>
@@ -948,7 +948,7 @@ export function CustomerRequestsView({
           <p className="text-lg font-extrabold text-[var(--theme-primary)]">You have no requests yet</p>
           <p className="text-xs sm:text-sm text-[var(--theme-ink-muted)] max-w-md mx-auto">
             Submit a custom service brief to generate your unique tracker code and receive a
-            tailored quote from a vetted BETH EVENTS UG provider.
+            tailored quote from a vetted BETH PLANS UG provider.
           </p>
           <div className="pt-2">
             <button
@@ -1055,7 +1055,7 @@ export function CustomerRequestsView({
                   Assigned Provider Portfolio
                 </p>
                 <p className="text-xs text-[var(--theme-ink-muted)]">
-                  Direct phone, email, and WhatsApp remain protected inside BETH EVENTS UG
+                  Direct phone, email, and WhatsApp remain protected inside BETH PLANS UG
                 </p>
               </div>
               <button
@@ -1086,19 +1086,19 @@ export function CustomerRequestsView({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Branded Document Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E5D9C3]">
-              <BrandLogo variant="light" size="lg" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bg-[#171717] text-white border border-[#C5A04A]">
+              <BrandLogo variant="dark" size="lg" />
               <div className="sm:text-right space-y-1">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#7D5E16]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C5A04A]">
                   Official Booking Confirmation
                 </p>
                 <h2
                   id="booking-confirmation-doc-title"
-                  className="font-mono-tabular text-xl font-extrabold text-[#171717]"
+                  className="font-mono-tabular text-xl font-extrabold text-white"
                 >
                   {confirmationReq.trackerCode}
                 </h2>
-                <p className="text-xs text-[#524B3E]">
+                <p className="text-xs text-[#F5E6E3]/90">
                   Issued {new Date().toLocaleDateString()} · Client:{' '}
                   {userAccount?.name || user.displayName || 'Event Host'}
                 </p>
@@ -1174,7 +1174,7 @@ export function CustomerRequestsView({
 
             <div className="pt-3 border-t border-[#E5D9C3] flex flex-wrap items-center justify-between gap-3 no-print">
               <span className="text-[11px] text-[#524B3E]">
-                BETH EVENTS UG · Concierge Escrow Record
+                BETH PLANS UG · Event &amp; Function Organizer
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <button

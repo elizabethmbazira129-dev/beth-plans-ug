@@ -280,7 +280,7 @@ export function ProviderHubView({
             </div>
 
             <p className="text-sm text-[var(--theme-ink-muted)] leading-relaxed">
-              BETH EVENTS UG Admin is reviewing your service provider application. Until your account
+              BETH PLANS UG Admin is reviewing your service provider application. Until your account
               is approved, jobs, portfolios, and payouts stay locked.
             </p>
 
@@ -310,7 +310,7 @@ export function ProviderHubView({
     );
   }
 
-  // Strict Gate 2: Suspended provider sees ONLY "Account suspended, contact BETH EVENTS UG"
+  // Strict Gate 2: Suspended provider sees ONLY "Account suspended, contact BETH PLANS UG"
   if (providerProfile.status === 'suspended') {
     return (
       <div className="min-h-screen flex flex-col bg-[var(--theme-bg)] text-[var(--theme-ink)]">
@@ -340,7 +340,7 @@ export function ProviderHubView({
                   Account Status
                 </p>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--theme-primary)]">
-                  Account suspended, contact BETH EVENTS UG
+                  Account suspended, contact BETH PLANS UG
                 </h1>
               </div>
             </div>
@@ -381,7 +381,7 @@ export function ProviderHubView({
       await providerRespondToAssignedJob(req, 'declined', declineReasonDraft);
       setDecliningReqId(null);
       setDeclineReasonDraft('');
-      onNotify(`Declined ${req.trackerCode}. BETH EVENTS UG Admin has been notified.`, 'info');
+      onNotify(`Declined ${req.trackerCode}. BETH PLANS UG Admin has been notified.`, 'info');
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Unable to decline job.', 'error');
     } finally {
@@ -691,7 +691,7 @@ export function ProviderHubView({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--theme-border)]">
             <div className="space-y-1">
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--theme-accent-text)]">
-                BETH EVENTS UG Provider Portal
+                BETH PLANS UG Provider Portal
               </p>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--theme-primary)]">
                 {currentMeta.title}
@@ -780,7 +780,7 @@ export function ProviderHubView({
                     {metrics.completedCount}
                   </p>
                   <p className="text-xs text-[var(--theme-ink-muted)] mt-1">
-                    Verified by BETH EVENTS UG Admin
+                    Verified by BETH PLANS UG Admin
                   </p>
                 </button>
 
@@ -836,7 +836,7 @@ export function ProviderHubView({
                       No jobs assigned yet
                     </p>
                     <p className="text-xs text-[var(--theme-ink-muted)]">
-                      BETH EVENTS UG Admin assigns verified customer requests directly to your business.
+                      BETH PLANS UG Admin assigns verified customer requests directly to your business.
                     </p>
                   </div>
                 ) : (
@@ -969,7 +969,7 @@ export function ProviderHubView({
                       : 'No assigned jobs match your filter'}
                   </p>
                   <p className="text-xs text-[var(--theme-ink-muted)]">
-                    When BETH EVENTS UG Admin assigns a request to {providerProfile.businessName}, it
+                    When BETH PLANS UG Admin assigns a request to {providerProfile.businessName}, it
                     will appear here.
                   </p>
                 </div>
@@ -1066,7 +1066,7 @@ export function ProviderHubView({
                                   aria-hidden="true"
                                 />
                                 <span>
-                                  Customer phone and email stay hidden unless BETH EVENTS UG Admin
+                                  Customer phone and email stay hidden unless BETH PLANS UG Admin
                                   enables contact sharing for this job.
                                 </span>
                               </p>
@@ -1172,7 +1172,7 @@ export function ProviderHubView({
                           {!isClosed && providerStage === 'delivered' && (
                             <div className="text-xs font-semibold text-[var(--theme-accent-text)] bg-[var(--theme-accent-tint)] border border-[var(--theme-accent-border)] rounded-xl px-3.5 py-2.5">
                               Marked Delivered. Completion confirmation and payout release are
-                              handled by BETH EVENTS UG Admin.
+                              handled by BETH PLANS UG Admin.
                             </div>
                           )}
 
@@ -1187,14 +1187,14 @@ export function ProviderHubView({
 
                           {req.status === 'COMPLETED' && (
                             <div className="text-xs font-semibold text-[var(--theme-primary)] bg-[var(--theme-card-subtle)]/55 border border-[var(--theme-border)] rounded-xl px-3.5 py-2.5">
-                              Job marked Completed by BETH EVENTS UG Admin. Check My Payouts for escrow
+                              Job marked Completed by BETH PLANS UG Admin. Check My Payouts for escrow
                               release status.
                             </div>
                           )}
 
                           {req.status === 'DISPUTED' && (
                             <div className="text-xs font-semibold text-[#9F1239] bg-red-50 border border-red-200 dark:text-rose-200 dark:bg-rose-950/50 dark:border-rose-800/70 rounded-xl px-3.5 py-2.5">
-                              Flagged for BETH EVENTS UG Admin dispute resolution.
+                              Flagged for BETH PLANS UG Admin dispute resolution.
                             </div>
                           )}
                         </div>
@@ -1227,7 +1227,7 @@ export function ProviderHubView({
                     {formatUGX(metrics.heldPayoutTotal)}
                   </p>
                   <p className="text-xs text-[var(--theme-ink-muted)] mt-1">
-                    Net payout after 10% BETH EVENTS UG fee · Released upon Admin completion review
+                    Net payout after 10% BETH PLANS UG fee · Released upon Admin completion review
                   </p>
                 </div>
 
@@ -1258,7 +1258,7 @@ export function ProviderHubView({
                   <div className="p-10 text-center space-y-1.5">
                     <p className="text-sm font-bold text-[var(--theme-primary)]">No payouts yet</p>
                     <p className="text-xs text-[var(--theme-ink-muted)]">
-                      Once BETH EVENTS UG Admin records an escrow deposit on one of your assigned jobs,
+                      Once BETH PLANS UG Admin records an escrow deposit on one of your assigned jobs,
                       the payout status and date will appear here.
                     </p>
                   </div>

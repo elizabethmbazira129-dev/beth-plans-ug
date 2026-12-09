@@ -1,6 +1,6 @@
 {
-  "name": "Beth Events UG",
-  "description": "Beth Events UG is Uganda's mobile-first event and function organizer marketplace connecting hosts with vetted providers, custom catalogs, and secure in-app escrow.",
+  "name": "Beth Plans UG",
+  "description": "Beth Plans UG is Uganda's mobile-first event and function organizer marketplace connecting hosts with vetted providers, custom catalogs, and secure in-app escrow.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

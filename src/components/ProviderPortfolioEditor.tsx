@@ -344,7 +344,7 @@ export function ProviderPortfolioEditor({
             Manage Your Public Portfolio
           </h2>
           <p className="text-xs text-[var(--theme-ink-muted)]">
-            Only BETH EVENTS UG Admin and customers assigned to your requests can view this portfolio.
+            Only BETH PLANS UG Admin and customers assigned to your requests can view this portfolio.
             Never include phone numbers, emails, or WhatsApp contacts.
           </p>
         </div>

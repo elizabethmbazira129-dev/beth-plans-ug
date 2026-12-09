@@ -142,7 +142,7 @@ function otherProviderStorage(): FirebaseStorage {
 function adminClaimDb(): Firestore {
   return testEnv
     .authenticatedContext(ADMIN_CLAIM_UID, {
-      email: 'ops-claim@betheventsug.com',
+      email: 'ops-claim@bethplansug.com',
       email_verified: true,
       admin: true,
     })
@@ -631,7 +631,7 @@ async function seedBaselineFixtures() {
   });
 }
 
-describe('Beth Events UG Firestore & Storage Security Rules (Emulator Suite)', () => {
+describe('Beth Plans UG Firestore & Storage Security Rules (Emulator Suite)', () => {
   beforeAll(async () => {
     setLogLevel('error');
     const rules = readFileSync(resolve(process.cwd(), 'firestore.rules'), 'utf8');

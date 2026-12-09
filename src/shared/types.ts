@@ -209,7 +209,7 @@ export const PAYMENT_METHODS: {
   },
 ];
 
-export const PLATFORM_COMMISSION_RATE = 0.1; // 10% Beth Events UG escrow commission
+export const PLATFORM_COMMISSION_RATE = 0.1; // 10% Beth Plans UG escrow commission
 
 export interface UserAccount {
   uid: string;
